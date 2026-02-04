@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   Instagram, 
   Twitter, 
@@ -9,10 +10,7 @@ import {
   Smartphone, 
   Download, 
   Palette, 
-  Sparkles, 
   Layout, 
-  Check, 
-  ChevronRight,
   RefreshCw,
   Layers,
   Info
@@ -20,12 +18,8 @@ import {
 import { PLATFORMS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Input } from '@/components/ui/input';
-import { generateColorPalette } from '@/ai/flows/generate-color-palette';
-import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 const ICON_MAP: Record<string, any> = {
@@ -36,14 +30,19 @@ const ICON_MAP: Record<string, any> = {
   Smartphone,
 };
 
+const PRESET_PALETTES = [
+  ['#4B0082', '#8F00FF', '#E6E6FA'],
+  ['#1a1a1a', '#333333', '#ffffff'],
+  ['#ff5f6d', '#ffc371', '#ffffff'],
+  ['#2193b0', '#6dd5ed', '#ffffff'],
+  ['#ee0979', '#ff6a00', '#ffffff'],
+];
+
 export default function PublicationSizeMaker() {
-  const { toast } = useToast();
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
   const [selectedSize, setSelectedSize] = useState<PlatformSize>(PLATFORMS[0].sizes[0]);
-  const [colors, setColors] = useState<string[]>(['#4B0082', '#8F00FF', '#E6E6FA']);
+  const [colors, setColors] = useState<string[]>(PRESET_PALETTES[0]);
   const [style, setStyle] = useState<'solid' | 'linear-gradient' | 'radial-gradient' | 'mesh-gradient' | 'dots' | 'stripes'>('linear-gradient');
-  const [aiPrompt, setAiPrompt] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
   const [exportRequested, setExportRequested] = useState(false);
 
   const handlePlatformChange = (platformId: string) => {
@@ -51,37 +50,6 @@ export default function PublicationSizeMaker() {
     if (platform) {
       setSelectedPlatform(platform);
       setSelectedSize(platform.sizes[0]);
-    }
-  };
-
-  const handleAiGeneration = async () => {
-    if (!aiPrompt.trim()) {
-      toast({
-        title: "Prompt required",
-        description: "Please enter a vibe or theme for your palette.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsGenerating(true);
-    try {
-      const result = await generateColorPalette({ prompt: aiPrompt });
-      if (result.colors && result.colors.length > 0) {
-        setColors(result.colors);
-        toast({
-          title: "Palette Generated!",
-          description: "Your AI-crafted colors are ready."
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Generation failed",
-        description: "Could not generate colors at this time.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsGenerating(false);
     }
   };
 
@@ -98,7 +66,8 @@ export default function PublicationSizeMaker() {
   };
 
   const shuffleColors = () => {
-    setColors([...colors].sort(() => Math.random() - 0.5));
+    const randomPalette = PRESET_PALETTES[Math.floor(Math.random() * PRESET_PALETTES.length)];
+    setColors([...randomPalette].sort(() => Math.random() - 0.5));
   };
 
   return (
@@ -189,7 +158,7 @@ export default function PublicationSizeMaker() {
             </CardContent>
           </Card>
 
-          {/* Step 2: Colors & AI */}
+          {/* Step 2: Colors */}
           <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden">
              <div className="bg-primary/5 px-6 py-4 border-b flex items-center justify-between">
               <h2 className="font-bold flex items-center gap-2 text-primary">
@@ -213,25 +182,19 @@ export default function PublicationSizeMaker() {
                   </div>
                 ))}
               </div>
-
-              <div className="space-y-3">
-                <div className="relative">
-                  <Input 
-                    placeholder="Enter a vibe (e.g. Cyberpunk sunset)" 
-                    value={aiPrompt}
-                    onChange={(e) => setAiPrompt(e.target.value)}
-                    className="pr-10 bg-white border-primary/20 h-12"
-                  />
-                  <Sparkles className="absolute right-3 top-3.5 w-5 h-5 text-primary/30" />
-                </div>
-                <Button 
-                  onClick={handleAiGeneration} 
-                  disabled={isGenerating} 
-                  className="w-full h-11 bg-accent hover:bg-accent/90 shadow-lg shadow-accent/20 gap-2"
-                >
-                  {isGenerating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                  Generate with AI
-                </Button>
+              
+              <div className="grid grid-cols-2 gap-2">
+                {PRESET_PALETTES.map((palette, i) => (
+                  <button 
+                    key={i} 
+                    onClick={() => setColors(palette)}
+                    className="h-8 rounded-md flex overflow-hidden border border-primary/10 hover:border-primary/30 transition-all"
+                  >
+                    {palette.map((c, j) => (
+                      <div key={j} className="flex-1 h-full" style={{ backgroundColor: c }} />
+                    ))}
+                  </button>
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -240,7 +203,7 @@ export default function PublicationSizeMaker() {
           <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden">
             <div className="bg-primary/5 px-6 py-4 border-b">
               <h2 className="font-bold flex items-center gap-2 text-primary">
-                <Sparkles className="w-4 h-4" /> 3. Artistic Style
+                <Palette className="w-4 h-4" /> 3. Artistic Style
               </h2>
             </div>
             <CardContent className="pt-6">
@@ -316,7 +279,7 @@ export default function PublicationSizeMaker() {
 
       <footer className="py-6 px-8 border-t bg-white/50 text-center">
         <p className="text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} SizeMaker Studio. Powered by Generative AI & Creative Flow.
+          &copy; {new Date().getFullYear()} SizeMaker Studio. Creative Flow.
         </p>
       </footer>
     </div>
