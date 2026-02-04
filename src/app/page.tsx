@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -45,46 +44,45 @@ const PRESET_PALETTES = [
   ['#ee0979', '#ff6a00', '#ffffff'],
 ];
 
-// Generate 1000+ colors programmatically for the library
+// Generate 10 shades for each color group
 const generateColorLibrary = () => {
   const groups: Record<string, string[]> = {
-    'Indigos': [],
-    'Blues': [],
-    'Teals': [],
-    'Greens': [],
-    'Yellows': [],
-    'Oranges': [],
     'Reds': [],
-    'Pinks': [],
+    'Oranges': [],
+    'Yellows': [],
+    'Greens': [],
+    'Teals': [],
+    'Blues': [],
+    'Indigos': [],
     'Purples': [],
+    'Pinks': [],
     'Grays': []
   };
 
-  const hues = [
-    { name: 'Reds', start: 0, end: 20 },
-    { name: 'Oranges', start: 21, end: 50 },
-    { name: 'Yellows', start: 51, end: 80 },
-    { name: 'Greens', start: 81, end: 160 },
-    { name: 'Teals', start: 161, end: 190 },
-    { name: 'Blues', start: 191, end: 250 },
-    { name: 'Indigos', start: 251, end: 280 },
-    { name: 'Purples', start: 281, end: 320 },
-    { name: 'Pinks', start: 321, end: 350 },
-  ];
+  const hueMap: Record<string, number> = {
+    'Reds': 0,
+    'Oranges': 30,
+    'Yellows': 55,
+    'Greens': 120,
+    'Teals': 180,
+    'Blues': 210,
+    'Indigos': 240,
+    'Purples': 275,
+    'Pinks': 330,
+  };
 
-  hues.forEach(hueGroup => {
-    for (let h = hueGroup.start; h <= hueGroup.end; h += 3) {
-      for (let s = 40; s <= 100; s += 15) {
-        for (let l = 20; l <= 90; l += 10) {
-          groups[hueGroup.name].push(`hsl(${h}, ${s}%, ${l}%)`);
-        }
-      }
+  Object.entries(hueMap).forEach(([name, h]) => {
+    // Generate 10 shades from dark to light
+    for (let i = 0; i < 10; i++) {
+      const l = 15 + i * 7.5; // Ranges from ~15% to ~83%
+      groups[name].push(`hsl(${h}, 80%, ${Math.round(l)}%)`);
     }
   });
 
-  // Grays
-  for (let l = 0; l <= 100; l += 2) {
-    groups['Grays'].push(`hsl(0, 0%, ${l}%)`);
+  // Grays: 10 shades from 10% to 90%
+  for (let i = 0; i < 10; i++) {
+    const l = 10 + i * 8.5;
+    groups['Grays'].push(`hsl(0, 0%, ${Math.round(l)}%)`);
   }
 
   return groups;
@@ -137,12 +135,6 @@ export default function PublicationSizeMaker() {
       newColors.splice(index, 1);
       setColors(newColors);
     }
-  };
-
-  const updateColor = (index: number, newColor: string) => {
-    const newColors = [...colors];
-    newColors[index] = newColor;
-    setColors(newColors);
   };
 
   return (
@@ -290,11 +282,11 @@ export default function PublicationSizeMaker() {
             </CardContent>
           </Card>
 
-          {/* Step 3: Color Library (1000+ Colors) */}
+          {/* Step 3: Color Library */}
           <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden h-[400px] flex flex-col">
             <div className="bg-primary/5 px-6 py-4 border-b">
               <h2 className="font-bold flex items-center gap-2 text-primary">
-                <Palette className="w-4 h-4" /> 3. Color Library (1000+)
+                <Palette className="w-4 h-4" /> 3. Color Library
               </h2>
             </div>
             <ScrollArea className="flex-1 p-4">
@@ -302,12 +294,12 @@ export default function PublicationSizeMaker() {
                 {Object.entries(COLOR_LIBRARY).map(([groupName, groupColors]) => (
                   <div key={groupName} className="space-y-2">
                     <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{groupName}</h3>
-                    <div className="grid grid-cols-8 gap-1.5">
+                    <div className="grid grid-cols-5 gap-2">
                       {groupColors.map((color, i) => (
                         <button
                           key={i}
                           onClick={() => addColor(color)}
-                          className="aspect-square rounded-sm border border-black/5 hover:scale-125 transition-transform hover:z-10"
+                          className="aspect-square rounded-lg border border-black/5 hover:scale-110 transition-transform shadow-sm"
                           style={{ backgroundColor: color }}
                           title={color}
                         />
