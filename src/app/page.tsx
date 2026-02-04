@@ -16,17 +16,16 @@ import {
   Plus,
   Pipette,
   Trash2,
-  ChevronRight,
-  ChevronDown
+  Settings2,
+  X
 } from 'lucide-react';
 import { PLATFORMS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 const ICON_MAP: Record<string, any> = {
   Instagram,
@@ -44,42 +43,26 @@ const PRESET_PALETTES = [
   ['#ee0979', '#ff6a00', '#ffffff'],
 ];
 
-// Generate 10 shades for each color group
 const generateColorLibrary = () => {
   const groups: Record<string, string[]> = {
-    'Reds': [],
-    'Oranges': [],
-    'Yellows': [],
-    'Greens': [],
-    'Teals': [],
-    'Blues': [],
-    'Indigos': [],
-    'Purples': [],
-    'Pinks': [],
-    'Grays': []
+    'Reds': [], 'Oranges': [], 'Yellows': [], 'Greens': [], 
+    'Teals': [], 'Blues': [], 'Indigos': [], 'Purples': [], 
+    'Pinks': [], 'Grays': []
   };
 
   const hueMap: Record<string, number> = {
-    'Reds': 0,
-    'Oranges': 30,
-    'Yellows': 55,
-    'Greens': 120,
-    'Teals': 180,
-    'Blues': 210,
-    'Indigos': 240,
-    'Purples': 275,
+    'Reds': 0, 'Oranges': 30, 'Yellows': 55, 'Greens': 120, 
+    'Teals': 180, 'Blues': 210, 'Indigos': 240, 'Purples': 275, 
     'Pinks': 330,
   };
 
   Object.entries(hueMap).forEach(([name, h]) => {
-    // Generate 10 shades from dark to light
     for (let i = 0; i < 10; i++) {
-      const l = 15 + i * 7.5; // Ranges from ~15% to ~83%
+      const l = 15 + i * 7.5;
       groups[name].push(`hsl(${h}, 80%, ${Math.round(l)}%)`);
     }
   });
 
-  // Grays: 10 shades from 10% to 90%
   for (let i = 0; i < 10; i++) {
     const l = 10 + i * 8.5;
     groups['Grays'].push(`hsl(0, 0%, ${Math.round(l)}%)`);
@@ -138,8 +121,8 @@ export default function PublicationSizeMaker() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground font-body">
-      {/* Hidden Color Picker Input */}
+    <div className="fixed inset-0 flex flex-col bg-slate-950 overflow-hidden">
+      {/* Hidden Color Picker */}
       <input 
         type="color" 
         ref={colorInputRef} 
@@ -147,251 +130,231 @@ export default function PublicationSizeMaker() {
         onChange={(e) => addColor(e.target.value)}
       />
 
-      {/* Header */}
-      <header className="px-6 py-4 border-b bg-white/50 backdrop-blur-sm sticky top-0 z-50 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/20">
-            <Layout className="w-6 h-6" />
+      {/* Main Preview (The Creator's Background) */}
+      <div className="flex-1 relative flex items-center justify-center p-4 md:p-12 lg:p-24 z-0">
+        <div className="w-full h-full flex items-center justify-center pointer-events-none">
+          <WallpaperCanvas 
+            width={selectedSize.width} 
+            height={selectedSize.height} 
+            colors={colors} 
+            style={style}
+            onExport={onExportReady}
+            triggerExport={exportRequested}
+          />
+        </div>
+
+        {/* HUD Overlay - Brand */}
+        <div className="absolute top-6 left-6 flex items-center gap-3 bg-black/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10">
+          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-lg">
+            <Layout className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-primary">SizeMaker</h1>
-            <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Studio</p>
+            <h1 className="text-sm font-bold text-white tracking-tight">SizeMaker</h1>
+            <p className="text-[10px] text-white/50 font-medium uppercase tracking-widest leading-none">Studio</p>
           </div>
         </div>
-        
-        <div className="flex items-center gap-4">
-          <Button variant="outline" size="sm" className="hidden sm:flex gap-2">
-            <Info className="w-4 h-4" />
-            Guide
-          </Button>
-          <Button onClick={handleDownload} className="shadow-lg shadow-primary/20 gap-2 font-semibold">
-            <Download className="w-4 h-4" />
-            Download PNG
+
+        {/* HUD Overlay - Quick Actions */}
+        <div className="absolute top-6 right-6 flex items-center gap-2">
+          <Button 
+            onClick={handleDownload} 
+            className="rounded-full h-12 px-6 shadow-2xl bg-primary hover:bg-primary/90 text-white border-none font-bold gap-2"
+          >
+            <Download className="w-5 h-5" />
+            <span className="hidden sm:inline">Export PNG</span>
           </Button>
         </div>
-      </header>
 
-      <main className="flex-1 container mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Left Controls */}
-        <div className="lg:col-span-4 space-y-6">
-          
-          {/* Step 1: Platform & Size */}
-          <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden">
-            <div className="bg-primary/5 px-6 py-4 border-b">
-              <h2 className="font-bold flex items-center gap-2 text-primary">
-                <Layers className="w-4 h-4" /> 1. Dimensions
-              </h2>
-            </div>
-            <CardContent className="pt-6 space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Platform</label>
-                <div className="grid grid-cols-5 gap-2">
-                  {PLATFORMS.map((platform) => {
-                    const Icon = ICON_MAP[platform.icon];
-                    const isActive = selectedPlatform.id === platform.id;
-                    return (
-                      <button
-                        key={platform.id}
-                        onClick={() => handlePlatformChange(platform.id)}
-                        className={cn(
-                          "flex flex-col items-center justify-center p-2 rounded-lg transition-all border-2",
-                          isActive 
-                            ? "bg-primary text-white border-primary shadow-lg" 
-                            : "bg-white text-muted-foreground border-transparent hover:border-primary/20 hover:bg-primary/5"
-                        )}
-                        title={platform.name}
-                      >
-                        <Icon className="w-5 h-5" />
-                      </button>
-                    );
-                  })}
+        {/* HUD Overlay - Status */}
+        <div className="absolute bottom-24 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-black/40 backdrop-blur-xl px-4 py-2 rounded-full border border-white/10 text-white/70 text-[10px] font-medium tracking-wide">
+          <span className="flex items-center gap-1.5">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+            {selectedSize.width} × {selectedSize.height}
+          </span>
+          <div className="w-px h-3 bg-white/10" />
+          <span>{selectedSize.name}</span>
+        </div>
+      </div>
+
+      {/* Primary Interaction Button at the Bottom */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-50">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button size="lg" className="rounded-full h-14 px-8 shadow-2xl bg-white text-primary hover:bg-slate-50 border-none font-bold gap-3 transition-all hover:scale-105 active:scale-95 group">
+              <Settings2 className="w-5 h-5 transition-transform group-hover:rotate-180 duration-500" />
+              Customize Workspace
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="bottom" className="h-[85vh] sm:h-[75vh] p-0 bg-white/95 backdrop-blur-2xl border-t border-white/20 rounded-t-[2.5rem] shadow-[0_-20px_50px_-12px_rgba(0,0,0,0.5)]">
+            <div className="max-w-5xl mx-auto h-full flex flex-col">
+              <SheetHeader className="px-8 pt-8 pb-4">
+                <div className="flex items-center justify-between">
+                  <SheetTitle className="text-2xl font-black text-primary flex items-center gap-3">
+                    <Palette className="w-7 h-7" /> Workspace Editor
+                  </SheetTitle>
                 </div>
-              </div>
+                <p className="text-muted-foreground text-sm font-medium">Fine-tune dimensions, color palettes, and artistic styles.</p>
+              </SheetHeader>
 
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Specific Size</label>
-                <Select 
-                  value={selectedSize.id} 
-                  onValueChange={(val) => {
-                    const size = selectedPlatform.sizes.find(s => s.id === val);
-                    if (size) setSelectedSize(size);
-                  }}
-                >
-                  <SelectTrigger className="bg-white border-primary/20 h-12">
-                    <SelectValue placeholder="Select size" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {selectedPlatform.sizes.map((size) => (
-                      <SelectItem key={size.id} value={size.id}>
-                        {size.name} ({size.width}×{size.height})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Step 2: Active Palette */}
-          <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden">
-             <div className="bg-primary/5 px-6 py-4 border-b flex items-center justify-between">
-              <h2 className="font-bold flex items-center gap-2 text-primary">
-                <Palette className="w-4 h-4" /> 2. Active Colors
-              </h2>
-              <div className="flex gap-1">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => colorInputRef.current?.click()} 
-                  className="h-8 w-8 text-primary"
-                  title="Color Picker Pen"
-                >
-                  <Pipette className="w-4 h-4" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={shuffleColors} className="h-8 w-8 text-primary">
-                  <RefreshCw className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-            <CardContent className="pt-6 space-y-6">
-              <div className="flex flex-wrap gap-3">
-                {colors.map((color, idx) => (
-                  <div key={idx} className="group relative">
-                    <div 
-                      className="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform" 
-                      style={{ backgroundColor: color }}
-                    />
-                    <button 
-                      onClick={() => removeColor(idx)}
-                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <Trash2 className="w-2.5 h-2.5" />
-                    </button>
+              <ScrollArea className="flex-1 px-8 pb-12">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 py-6">
+                  
+                  {/* Column 1: Dimensions */}
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest">
+                      <Layers className="w-4 h-4" /> 1. Dimensions
+                    </div>
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-5 gap-2">
+                        {PLATFORMS.map((platform) => {
+                          const Icon = ICON_MAP[platform.icon];
+                          const isActive = selectedPlatform.id === platform.id;
+                          return (
+                            <button
+                              key={platform.id}
+                              onClick={() => handlePlatformChange(platform.id)}
+                              className={cn(
+                                "flex flex-col items-center justify-center aspect-square rounded-xl transition-all border-2",
+                                isActive 
+                                  ? "bg-primary text-white border-primary shadow-xl scale-105" 
+                                  : "bg-slate-50 text-slate-400 border-transparent hover:border-primary/20 hover:bg-slate-100"
+                              )}
+                              title={platform.name}
+                            >
+                              <Icon className="w-5 h-5" />
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <Select 
+                        value={selectedSize.id} 
+                        onValueChange={(val) => {
+                          const size = selectedPlatform.sizes.find(s => s.id === val);
+                          if (size) setSelectedSize(size);
+                        }}
+                      >
+                        <SelectTrigger className="bg-slate-50 border-none h-12 font-medium rounded-xl">
+                          <SelectValue placeholder="Select size" />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl border-none shadow-2xl">
+                          {selectedPlatform.sizes.map((size) => (
+                            <SelectItem key={size.id} value={size.id} className="rounded-lg">
+                              {size.name} ({size.width}×{size.height})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
-                ))}
-                {colors.length < 10 && (
-                  <button 
-                    onClick={() => colorInputRef.current?.click()}
-                    className="w-10 h-10 rounded-full border-2 border-dashed border-primary/30 flex items-center justify-center text-primary/50 hover:border-primary hover:text-primary transition-all"
-                  >
-                    <Plus className="w-5 h-5" />
-                  </button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
 
-          {/* Step 3: Color Library */}
-          <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden h-[400px] flex flex-col">
-            <div className="bg-primary/5 px-6 py-4 border-b">
-              <h2 className="font-bold flex items-center gap-2 text-primary">
-                <Palette className="w-4 h-4" /> 3. Color Library
-              </h2>
-            </div>
-            <ScrollArea className="flex-1 p-4">
-              <div className="space-y-4">
-                {Object.entries(COLOR_LIBRARY).map(([groupName, groupColors]) => (
-                  <div key={groupName} className="space-y-2">
-                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{groupName}</h3>
-                    <div className="grid grid-cols-5 gap-2">
-                      {groupColors.map((color, i) => (
+                  {/* Column 2: Active Colors */}
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest">
+                        <Palette className="w-4 h-4" /> 2. Active Palette
+                      </div>
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon" onClick={() => colorInputRef.current?.click()} className="h-8 w-8 text-primary rounded-full hover:bg-primary/5">
+                          <Pipette className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={shuffleColors} className="h-8 w-8 text-primary rounded-full hover:bg-primary/5">
+                          <RefreshCw className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-3 p-4 bg-slate-50 rounded-2xl min-h-[80px] items-center">
+                      {colors.map((color, idx) => (
+                        <div key={idx} className="group relative">
+                          <div 
+                            className="w-10 h-10 rounded-full border-2 border-white shadow-lg cursor-pointer hover:scale-110 transition-transform" 
+                            style={{ backgroundColor: color }}
+                          />
+                          <button 
+                            onClick={() => removeColor(idx)}
+                            className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                          >
+                            <Trash2 className="w-2.5 h-2.5" />
+                          </button>
+                        </div>
+                      ))}
+                      {colors.length < 10 && (
+                        <button 
+                          onClick={() => colorInputRef.current?.click()}
+                          className="w-10 h-10 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-white shadow-sm"
+                        >
+                          <Plus className="w-5 h-5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Column 3: Library */}
+                  <div className="space-y-6 lg:col-span-1">
+                    <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest">
+                      <Layout className="w-4 h-4" /> 3. Color Library
+                    </div>
+                    <ScrollArea className="h-48 rounded-2xl bg-slate-50 p-4">
+                      <div className="space-y-4">
+                        {Object.entries(COLOR_LIBRARY).map(([groupName, groupColors]) => (
+                          <div key={groupName} className="space-y-2">
+                            <h3 className="text-[9px] font-black uppercase tracking-widest text-slate-400">{groupName}</h3>
+                            <div className="grid grid-cols-5 gap-2">
+                              {groupColors.map((color, i) => (
+                                <button
+                                  key={i}
+                                  onClick={() => addColor(color)}
+                                  className="aspect-square rounded-md border border-black/5 hover:scale-125 transition-transform shadow-sm"
+                                  style={{ backgroundColor: color }}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  </div>
+
+                  {/* Column 4: Styles */}
+                  <div className="space-y-6">
+                    <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest">
+                      <Settings2 className="w-4 h-4" /> 4. Artistic Style
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { id: 'solid', label: 'Solid' },
+                        { id: 'linear-gradient', label: 'Linear' },
+                        { id: 'radial-gradient', label: 'Radial' },
+                        { id: 'mesh-gradient', label: 'Mesh' },
+                        { id: 'dots', label: 'Dots' },
+                        { id: 'stripes', label: 'Stripes' }
+                      ].map((s) => (
                         <button
-                          key={i}
-                          onClick={() => addColor(color)}
-                          className="aspect-square rounded-lg border border-black/5 hover:scale-110 transition-transform shadow-sm"
-                          style={{ backgroundColor: color }}
-                          title={color}
-                        />
+                          key={s.id}
+                          onClick={() => setStyle(s.id as any)}
+                          className={cn(
+                            "px-4 py-3 rounded-xl text-xs font-bold transition-all border-2 text-left flex items-center justify-between",
+                            style === s.id 
+                              ? "bg-primary text-white border-primary shadow-lg" 
+                              : "bg-slate-50 text-slate-500 border-transparent hover:bg-slate-100"
+                          )}
+                        >
+                          {s.label}
+                          {style === s.id && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        </button>
                       ))}
                     </div>
                   </div>
-                ))}
-              </div>
-            </ScrollArea>
-          </Card>
 
-          {/* Step 4: Style */}
-          <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden">
-            <div className="bg-primary/5 px-6 py-4 border-b">
-              <h2 className="font-bold flex items-center gap-2 text-primary">
-                <Palette className="w-4 h-4" /> 4. Artistic Style
-              </h2>
-            </div>
-            <CardContent className="pt-6">
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'solid', label: 'Solid' },
-                  { id: 'linear-gradient', label: 'Linear' },
-                  { id: 'radial-gradient', label: 'Radial' },
-                  { id: 'mesh-gradient', label: 'Mesh' },
-                  { id: 'dots', label: 'Dots' },
-                  { id: 'stripes', label: 'Stripes' }
-                ].map((s) => (
-                  <button
-                    key={s.id}
-                    onClick={() => setStyle(s.id as any)}
-                    className={cn(
-                      "px-3 py-2 rounded-lg text-xs font-medium border transition-all",
-                      style === s.id 
-                        ? "bg-primary text-white border-primary shadow-md" 
-                        : "bg-white text-muted-foreground border-primary/10 hover:border-primary/30"
-                    )}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Preview Area */}
-        <div className="lg:col-span-8 space-y-6">
-          <div className="h-full min-h-[500px] flex flex-col bg-white rounded-2xl shadow-2xl shadow-primary/10 border p-6 md:p-12 relative">
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-primary/5 rounded-lg">
-                  {React.createElement(ICON_MAP[selectedPlatform.icon], { className: "w-5 h-5 text-primary" })}
                 </div>
-                <div>
-                  <h3 className="font-bold text-lg">{selectedSize.name}</h3>
-                  <p className="text-sm text-muted-foreground">{selectedSize.width} × {selectedSize.height} pixels • {selectedSize.aspectRatio}</p>
-                </div>
-              </div>
-              <div className="hidden md:flex items-center gap-2 bg-muted/50 p-1 rounded-lg border text-xs font-medium">
-                 <button className="px-3 py-1 bg-white rounded shadow-sm">Preview</button>
-                 <button className="px-3 py-1 text-muted-foreground hover:text-foreground">Mockup</button>
-              </div>
+              </ScrollArea>
             </div>
+          </SheetContent>
+        </Sheet>
+      </div>
 
-            <div className="flex-1 flex items-center justify-center relative">
-              <div className="max-w-full max-h-full w-full h-full flex items-center justify-center">
-                 <WallpaperCanvas 
-                  width={selectedSize.width} 
-                  height={selectedSize.height} 
-                  colors={colors} 
-                  style={style}
-                  onExport={onExportReady}
-                  triggerExport={exportRequested}
-                />
-              </div>
-            </div>
-
-            <div className="mt-8 pt-6 border-t flex items-center justify-between text-muted-foreground text-xs italic">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                Live High-Definition Preview
-              </div>
-              <div>Quality: 100% PNG</div>
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <footer className="py-6 px-8 border-t bg-white/50 text-center">
-        <p className="text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} SizeMaker Studio. Creative Flow.
+      <footer className="absolute bottom-4 left-6 z-10 hidden lg:block">
+        <p className="text-[9px] text-white/30 font-black uppercase tracking-[0.2em]">
+          &copy; {new Date().getFullYear()} SIZEMAKER STUDIO // HD RENDER ENGINE
         </p>
       </footer>
     </div>
