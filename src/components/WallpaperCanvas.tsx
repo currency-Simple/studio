@@ -70,11 +70,16 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
 
-        const grad2 = ctx.createRadialGradient(width, 0, 0, width, 0, width);
-        grad2.addColorStop(0, colors[colors.length - 1] + '88');
+        // Overlay with a radial gradient for extra depth
+        // We use globalAlpha to handle transparency correctly regardless of color format (Hex/HSL)
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        const grad2 = ctx.createRadialGradient(width, 0, 0, width, 0, Math.max(width, height));
+        grad2.addColorStop(0, colors[colors.length - 1]);
         grad2.addColorStop(1, 'transparent');
         ctx.fillStyle = grad2;
         ctx.fillRect(0, 0, width, height);
+        ctx.restore();
         break;
       }
 
@@ -104,11 +109,13 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
         const stripeColor = colors[1] || '#ffffff44';
         const stripeWidth = Math.min(width, height) / 10;
         
+        ctx.save();
         ctx.fillStyle = stripeColor;
         ctx.rotate(Math.PI / 4);
         for (let i = -width * 2; i < width * 2; i += stripeWidth * 2) {
           ctx.fillRect(i, -height * 2, stripeWidth, height * 4);
         }
+        ctx.restore();
         break;
       }
     }
