@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   Instagram, 
   Twitter, 
@@ -13,7 +13,12 @@ import {
   Layout, 
   RefreshCw,
   Layers,
-  Info
+  Info,
+  Plus,
+  Pipette,
+  Trash2,
+  ChevronRight,
+  ChevronDown
 } from 'lucide-react';
 import { PLATFORMS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
@@ -21,6 +26,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 const ICON_MAP: Record<string, any> = {
   Instagram,
@@ -38,12 +45,60 @@ const PRESET_PALETTES = [
   ['#ee0979', '#ff6a00', '#ffffff'],
 ];
 
+// Generate 1000+ colors programmatically for the library
+const generateColorLibrary = () => {
+  const groups: Record<string, string[]> = {
+    'Indigos': [],
+    'Blues': [],
+    'Teals': [],
+    'Greens': [],
+    'Yellows': [],
+    'Oranges': [],
+    'Reds': [],
+    'Pinks': [],
+    'Purples': [],
+    'Grays': []
+  };
+
+  const hues = [
+    { name: 'Reds', start: 0, end: 20 },
+    { name: 'Oranges', start: 21, end: 50 },
+    { name: 'Yellows', start: 51, end: 80 },
+    { name: 'Greens', start: 81, end: 160 },
+    { name: 'Teals', start: 161, end: 190 },
+    { name: 'Blues', start: 191, end: 250 },
+    { name: 'Indigos', start: 251, end: 280 },
+    { name: 'Purples', start: 281, end: 320 },
+    { name: 'Pinks', start: 321, end: 350 },
+  ];
+
+  hues.forEach(hueGroup => {
+    for (let h = hueGroup.start; h <= hueGroup.end; h += 3) {
+      for (let s = 40; s <= 100; s += 15) {
+        for (let l = 20; l <= 90; l += 10) {
+          groups[hueGroup.name].push(`hsl(${h}, ${s}%, ${l}%)`);
+        }
+      }
+    }
+  });
+
+  // Grays
+  for (let l = 0; l <= 100; l += 2) {
+    groups['Grays'].push(`hsl(0, 0%, ${l}%)`);
+  }
+
+  return groups;
+};
+
+const COLOR_LIBRARY = generateColorLibrary();
+
 export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
   const [selectedSize, setSelectedSize] = useState<PlatformSize>(PLATFORMS[0].sizes[0]);
   const [colors, setColors] = useState<string[]>(PRESET_PALETTES[0]);
   const [style, setStyle] = useState<'solid' | 'linear-gradient' | 'radial-gradient' | 'mesh-gradient' | 'dots' | 'stripes'>('linear-gradient');
   const [exportRequested, setExportRequested] = useState(false);
+  const colorInputRef = useRef<HTMLInputElement>(null);
 
   const handlePlatformChange = (platformId: string) => {
     const platform = PLATFORMS.find(p => p.id === platformId);
@@ -70,8 +125,36 @@ export default function PublicationSizeMaker() {
     setColors([...randomPalette].sort(() => Math.random() - 0.5));
   };
 
+  const addColor = (color: string) => {
+    if (colors.length < 10) {
+      setColors([...colors, color]);
+    }
+  };
+
+  const removeColor = (index: number) => {
+    if (colors.length > 1) {
+      const newColors = [...colors];
+      newColors.splice(index, 1);
+      setColors(newColors);
+    }
+  };
+
+  const updateColor = (index: number, newColor: string) => {
+    const newColors = [...colors];
+    newColors[index] = newColor;
+    setColors(newColors);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground font-body">
+      {/* Hidden Color Picker Input */}
+      <input 
+        type="color" 
+        ref={colorInputRef} 
+        className="sr-only" 
+        onChange={(e) => addColor(e.target.value)}
+      />
+
       {/* Header */}
       <header className="px-6 py-4 border-b bg-white/50 backdrop-blur-sm sticky top-0 z-50 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -158,52 +241,89 @@ export default function PublicationSizeMaker() {
             </CardContent>
           </Card>
 
-          {/* Step 2: Colors */}
+          {/* Step 2: Active Palette */}
           <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden">
              <div className="bg-primary/5 px-6 py-4 border-b flex items-center justify-between">
               <h2 className="font-bold flex items-center gap-2 text-primary">
-                <Palette className="w-4 h-4" /> 2. Color Palette
+                <Palette className="w-4 h-4" /> 2. Active Colors
               </h2>
-              <Button variant="ghost" size="icon" onClick={shuffleColors} className="h-8 w-8 text-primary">
-                <RefreshCw className="w-4 h-4" />
-              </Button>
+              <div className="flex gap-1">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => colorInputRef.current?.click()} 
+                  className="h-8 w-8 text-primary"
+                  title="Color Picker Pen"
+                >
+                  <Pipette className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={shuffleColors} className="h-8 w-8 text-primary">
+                  <RefreshCw className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
             <CardContent className="pt-6 space-y-6">
-              <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+              <div className="flex flex-wrap gap-3">
                 {colors.map((color, idx) => (
-                  <div key={idx} className="flex-shrink-0 group relative">
+                  <div key={idx} className="group relative">
                     <div 
-                      className="w-12 h-12 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform" 
+                      className="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform" 
                       style={{ backgroundColor: color }}
                     />
-                    <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-white px-2 py-0.5 rounded text-[10px] font-mono shadow-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                      {color}
-                    </div>
+                    <button 
+                      onClick={() => removeColor(idx)}
+                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Trash2 className="w-2.5 h-2.5" />
+                    </button>
                   </div>
                 ))}
-              </div>
-              
-              <div className="grid grid-cols-2 gap-2">
-                {PRESET_PALETTES.map((palette, i) => (
+                {colors.length < 10 && (
                   <button 
-                    key={i} 
-                    onClick={() => setColors(palette)}
-                    className="h-8 rounded-md flex overflow-hidden border border-primary/10 hover:border-primary/30 transition-all"
+                    onClick={() => colorInputRef.current?.click()}
+                    className="w-10 h-10 rounded-full border-2 border-dashed border-primary/30 flex items-center justify-center text-primary/50 hover:border-primary hover:text-primary transition-all"
                   >
-                    {palette.map((c, j) => (
-                      <div key={j} className="flex-1 h-full" style={{ backgroundColor: c }} />
-                    ))}
+                    <Plus className="w-5 h-5" />
                   </button>
-                ))}
+                )}
               </div>
             </CardContent>
           </Card>
 
-          {/* Step 3: Style */}
+          {/* Step 3: Color Library (1000+ Colors) */}
+          <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden h-[400px] flex flex-col">
+            <div className="bg-primary/5 px-6 py-4 border-b">
+              <h2 className="font-bold flex items-center gap-2 text-primary">
+                <Palette className="w-4 h-4" /> 3. Color Library (1000+)
+              </h2>
+            </div>
+            <ScrollArea className="flex-1 p-4">
+              <div className="space-y-4">
+                {Object.entries(COLOR_LIBRARY).map(([groupName, groupColors]) => (
+                  <div key={groupName} className="space-y-2">
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{groupName}</h3>
+                    <div className="grid grid-cols-8 gap-1.5">
+                      {groupColors.map((color, i) => (
+                        <button
+                          key={i}
+                          onClick={() => addColor(color)}
+                          className="aspect-square rounded-sm border border-black/5 hover:scale-125 transition-transform hover:z-10"
+                          style={{ backgroundColor: color }}
+                          title={color}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          </Card>
+
+          {/* Step 4: Style */}
           <Card className="border-none shadow-xl shadow-primary/5 overflow-hidden">
             <div className="bg-primary/5 px-6 py-4 border-b">
               <h2 className="font-bold flex items-center gap-2 text-primary">
-                <Palette className="w-4 h-4" /> 3. Artistic Style
+                <Palette className="w-4 h-4" /> 4. Artistic Style
               </h2>
             </div>
             <CardContent className="pt-6">
