@@ -252,13 +252,13 @@ export default function PublicationSizeMaker() {
         </div>
 
         {/* HUD Overlay - Brand */}
-        <div className="absolute top-6 left-6 flex items-center gap-3 bg-white/10 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10 pointer-events-none">
+        <div className="absolute top-6 left-6 flex items-center gap-3 bg-white px-4 py-2 rounded-2xl shadow-2xl border-none pointer-events-none">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-lg">
             <Layout className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-sm font-bold text-white tracking-tight">SizeMaker</h1>
-            <p className="text-[10px] text-white/50 font-medium uppercase tracking-widest leading-none">Studio</p>
+            <h1 className="text-sm font-bold text-slate-900 tracking-tight">SizeMaker</h1>
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest leading-none">Studio</p>
           </div>
         </div>
 
@@ -270,7 +270,7 @@ export default function PublicationSizeMaker() {
               <Button 
                 variant="outline" 
                 size="icon" 
-                className="rounded-full h-12 w-12 bg-white/10 backdrop-blur-md border-white/10 text-white hover:bg-white/20 hover:text-white"
+                className="rounded-full h-12 w-12 bg-white hover:bg-slate-100 text-slate-900 border-none shadow-2xl"
               >
                 <Settings className="w-5 h-5" />
               </Button>
