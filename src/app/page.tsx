@@ -21,7 +21,7 @@ import {
   Info as InfoIcon
 } from 'lucide-react';
 import { PLATFORMS, STANDARD_RATIOS, PlatformSize } from '@/lib/platforms';
-import { WallpaperCanvas } from '@/components/WallpaperCanvas';
+import { WallpaperCanvas, WallpaperStyle } from '@/components/WallpaperCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -33,7 +33,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/hooks/use-toast";
 
-// Official Brand Logos as SVGs
 const BrandLogo = ({ id, className }: { id: string; className?: string }) => {
   switch (id) {
     case 'facebook':
@@ -63,7 +62,7 @@ const BrandLogo = ({ id, className }: { id: string; className?: string }) => {
     case 'snapchat':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-          <path d="M12.1 22.1c-.2 0-.3 0-.5-.1-.2-.1-.4-.1-.6-.2-.2-.1-.4-.2-.5-.4-.1-.1-.3-.2-.4-.4l-.2-.3c-.1-.1-.1-.3-.1-.4v-.3c0-.1 0-.2.1-.4 0-.1.1-.2.2-.3.1-.1.2-.2.3-.3s.2-.1.3-.1c.1 0 .3-.1.4-.1.1-.1.2-.1.3-.2.1-.1.2-.2.3-.3s.1-.2.1-.3v-1.1c0-.4-.1-.7-.3-.9-.2-.3-.5-.4-.9-.4-.3 0-.5.1-.7.2l-.2.2c-.1.1-.2.2-.4.3-.2.1-.4.1-.6.1-.2 0-.5-.1-.7-.3-.2-.2-.3-.4-.4-.7-.1-.2-.1-.5-.1-.8s.1-.5.2-.8c.1-.2.3-.3.6-.4.3-.1.5-.1.8-.1.4 0 .7-.1.9-.3.2-.2.3-.5.3-.9V9.5c0-1.1.2-2.1.6-3.1.4-1 1-1.8 1.8-2.5C9.9 2.9 10.9 2.2 12 2s2.1.1 3.1.6c1 .5 1.7 1.2 2.2 2.1.5.9.8 1.9.8 3v1.8c0 .4.1.7.3.9.2.2.5.3.9.3.3 0 .5.1.8.1.3.1.5.2.6.4.2.2.3.5.3.8s-.1.6-.2.8c-.1.2-.3.3-.6.4-.3.1-.5.1-.8.1-.2 0-.4 0-.6-.1-.2-.1-.4-.2-.5-.3l-.3-.2c-.2-.1-.4-.2-.7-.2-.4 0-.7.1-.9.4-.2.3-.3.6-.3.9v1.1c0 .2 0 .3.1.3.1.1.2.2.3.3.1.1.2.1.3.2.1.1.3.1.4.1.1 0 .2 0 .3.1s.2.2.3.3c.1.1.2.2.2.3 0 .1.1.2.1.4v.3c0 .1 0 .3-.1.4-.1.2-.2.3-.3.4-.1.1-.3.2-.5.4-.2.1-.4.1-.6.2-.2.1-.3.1-.5.1zM12 0c-1.1 0-2.2.2-3.2.7-1 .5-1.9 1.1-2.7 2-.8.8-1.4 1.8-1.9 2.8-.4 1-.7 2.2-.7 3.3v4.2c-.4.1-.8.2-1.1.4-.3.2-.6.5-.8.8-.2.3-.3.7-.3 1.1s.1.8.3 1.1c.2.3.5.5.8.7.3.2.7.3 1.1.4-.1.4-.2.9-.2 1.3 0 .5.1.9.3 1.3.2.4.5.7.8.9.4.2.8.3 1.3.3.1.2.2.5.4.7.2.2.5.4.8.5.3.1.7.2 1.1.2s.8-.1 1.1-.2c.3-.1.6-.3.8-.5.2-.2.3-.5.4-.7.4-.1.8-.2 1.2-.3s.8-.2 1.1-.4c.3-.2.6-.5.8-.8.2-.3.3-.7.3-1.1s-.1-.8-.3-1.1c-.2-.3-.5-.5-.8-.7-.3-.2-.7-.3-1.1-.4v-5.4c0-1.1-.2-2.3-.7-3.3-.4-1-1.1-2-1.9-2.8-.8-.8-1.7-1.5-2.7-2-.9-.5-2-.7-3.2-.7z" />
+          <path d="M12 0c-1.1 0-2.2.2-3.2.7-1 .5-1.9 1.1-2.7 2-.8.8-1.4 1.8-1.9 2.8-.4 1-.7 2.2-.7 3.3v4.2c-.4.1-.8.2-1.1.4-.3.2-.6.5-.8.8-.2.3-.3.7-.3 1.1s.1.8.3 1.1c.2.3.5.5.8.7.3.2.7.3 1.1.4-.1.4-.2.9-.2 1.3 0 .5.1.9.3 1.3.2.4.5.7.8.9.4.2.8.3 1.3.3.1.2.2.5.4.7.2.2.5.4.8.5.3.1.7.2 1.1.2s.8-.1 1.1-.2c.3-.1.6-.3.8-.5.2-.2.3-.5.4-.7.4-.1.8-.2 1.2-.3s.8-.2 1.1-.4c.3-.2.6-.5.8-.8.2-.3.3-.7.3-1.1s-.1-.8-.3-1.1c-.2-.3-.5-.5-.8-.7-.3-.2-.7-.3-1.1-.4v-5.4c0-1.1-.2-2.3-.7-3.3-.4-1-1.1-2-1.9-2.8-.8-.8-1.7-1.5-2.7-2-.9-.5-2-.7-3.2-.7z" />
         </svg>
       );
     case 'threads':
@@ -133,34 +132,21 @@ const COLOR_LIBRARY = [
   '#6CA651', '#BBCB2E', '#6B7445', '#839705', '#982598', '#262626', '#9CCFFF', '#FF5B5B', '#005F02', '#427A43', '#280905', '#740A03', '#C3110C', '#576A8F', '#B7BDF7', '#799EFF', '#FFE100', '#FF9B00', '#FFC900', '#EBE389', '#5E936C', '#93DA97', '#77BEF0', '#FFCB61', '#F6F6F6', '#A2D5C6', '#CFFFE2', '#FFF6E9', '#BBE2EC', '#0D9276', '#FEF9D9', '#8EACCD', '#D2E0FB', '#DEE5D4', '#FFEB00', '#261FB3', '#161179'
 ];
 
-export type RenderStyle = 
-  | 'solid' 
-  | 'linear-gradient' 
-  | 'radial-gradient' 
-  | 'conic-gradient'
-  | 'mesh-gradient' 
-  | 'dots' 
-  | 'stripes'
-  | 'grid'
-  | 'waves';
-
 type ActiveTab = 'platforms' | 'ratios' | 'custom' | 'palette' | 'library' | 'styles' | null;
 
 export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
   const [selectedSize, setSelectedSize] = useState<PlatformSize>(PLATFORMS[0].sizes[0]);
   const [colors, setColors] = useState<string[]>(['#0C2B4E', '#1A3D64', '#FFF8D4']);
-  const [style, setStyle] = useState<RenderStyle>('linear-gradient');
+  const [style, setStyle] = useState<WallpaperStyle>('linear-gradient');
   const [exportRequested, setExportRequested] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>(null);
   const [isDark, setIsDark] = useState(false);
 
-  // Custom size state
   const [customWidth, setCustomWidth] = useState<string>('1080');
   const [customHeight, setCustomHeight] = useState<string>('1080');
 
   useEffect(() => {
-    // Initial theme check
     const isDarkMode = document.documentElement.classList.contains('dark');
     setIsDark(isDarkMode);
   }, []);
@@ -193,7 +179,7 @@ export default function PublicationSizeMaker() {
   };
 
   const addColor = (color: string) => {
-    if (colors.length < 10) {
+    if (colors.length < 12) {
       setColors([...colors, color.toUpperCase()]);
     }
   };
@@ -208,10 +194,6 @@ export default function PublicationSizeMaker() {
 
   const handleTabToggle = (tab: ActiveTab) => {
     setActiveTab(activeTab === tab ? null : tab);
-  };
-
-  const openLibraryForSelection = () => {
-    setActiveTab('library');
   };
 
   const handleCreateCustomSize = () => {
@@ -235,10 +217,76 @@ export default function PublicationSizeMaker() {
     });
   };
 
+  const RENDER_STYLES: { id: WallpaperStyle; label: string }[] = [
+    { id: 'solid', label: 'Solid' },
+    { id: 'linear-gradient', label: 'Linear Gradient' },
+    { id: 'radial-gradient', label: 'Radial Gradient' },
+    { id: 'conic-gradient', label: 'Conic Gradient' },
+    { id: 'mesh-gradient', label: 'Mesh Gradient' },
+    { id: 'monochrome', label: 'Monochrome' },
+    { id: 'two-tone', label: 'Two-Tone' },
+    { id: 'tri-color', label: 'Tri-Color' },
+    { id: 'angular', label: 'Angular' },
+    { id: 'pixelated', label: 'Pixelated' },
+    { id: 'stripes', label: 'Stripes' },
+    { id: 'dots', label: 'Dots' },
+    { id: 'waves', label: 'Waves' },
+    { id: 'diagonal', label: 'Diagonal' },
+    { id: 'checkered', label: 'Checkered' },
+    { id: 'noise', label: 'Noise' },
+    { id: 'grainy', label: 'Grainy' },
+    { id: 'grid', label: 'Grid' },
+    { id: 'aurora', label: 'Aurora' },
+    { id: 'galaxy', label: 'Galaxy' },
+    { id: 'neon', label: 'Neon' },
+    { id: 'glassmorphism', label: 'Glass Morphism' },
+    { id: 'watercolor', label: 'Watercolor' },
+    { id: 'marble', label: 'Marble' },
+    { id: 'holographic', label: 'Holographic' },
+    { id: 'glitch', label: 'Glitch' },
+    { id: 'sunrise', label: 'Sunrise' },
+    { id: 'sunset', label: 'Sunset' },
+    { id: 'ocean', label: 'Ocean' },
+    { id: 'sky', label: 'Sky' },
+    { id: 'forest', label: 'Forest' },
+    { id: 'desert', label: 'Desert' },
+    { id: 'cosmic', label: 'Cosmic' },
+    { id: 'shimmering', label: 'Shimmering' },
+    { id: 'liquid', label: 'Liquid' },
+    { id: 'smoke', label: 'Smoke' },
+    { id: 'fire', label: 'Fire' },
+    { id: 'metallic', label: 'Metallic' },
+    { id: 'iridescent', label: 'Iridescent' },
+    { id: 'chrome', label: 'Chrome' },
+    { id: 'matte', label: 'Matte' },
+    { id: 'glossy', label: 'Glossy' },
+    { id: 'pearl', label: 'Pearl' },
+    { id: 'rainbow', label: 'Rainbow' },
+    { id: 'spectrum', label: 'Spectrum' },
+    { id: 'prism', label: 'Prism' },
+    { id: 'geometric', label: 'Geometric' },
+    { id: 'polka-dot', label: 'Polka Dot' },
+    { id: 'pinstripe', label: 'Pinstripe' },
+    { id: 'chevron', label: 'Chevron' },
+    { id: 'herringbone', label: 'Herringbone' },
+    { id: 'camouflage', label: 'Camouflage' },
+    { id: 'tie-dye', label: 'Tie-Dye' },
+    { id: 'splatter', label: 'Splatter' },
+    { id: 'grunge', label: 'Grunge' },
+    { id: 'rustic', label: 'Rustic' },
+    { id: 'wood', label: 'Wood' },
+    { id: 'stone', label: 'Stone' },
+    { id: 'metal', label: 'Metal' },
+    { id: 'lava', label: 'Lava' },
+    { id: 'ice', label: 'Ice' },
+    { id: 'jungle', label: 'Jungle' },
+    { id: 'tropical', label: 'Tropical' },
+    { id: 'night-sky', label: 'Night Sky' }
+  ];
+
   return (
     <div className="fixed inset-0 flex flex-col bg-slate-950 overflow-hidden text-slate-900 transition-colors duration-500">
       
-      {/* Main Preview Area */}
       <div className="flex-1 relative flex items-center justify-center p-4 md:p-12 z-0">
         <div className="w-full h-full flex items-center justify-center pointer-events-none">
           <WallpaperCanvas 
@@ -251,7 +299,6 @@ export default function PublicationSizeMaker() {
           />
         </div>
 
-        {/* HUD Overlay - Brand */}
         <div className="absolute top-6 left-6 flex items-center gap-3 bg-white px-4 py-2 rounded-2xl shadow-2xl border-none pointer-events-none">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-lg">
             <Layout className="w-5 h-5" />
@@ -262,9 +309,7 @@ export default function PublicationSizeMaker() {
           </div>
         </div>
 
-        {/* HUD Overlay - Controls (Top Right) */}
         <div className="absolute top-6 right-6 flex items-center gap-3">
-          {/* Settings Popover */}
           <Popover>
             <PopoverTrigger asChild>
               <Button 
@@ -290,36 +335,14 @@ export default function PublicationSizeMaker() {
                 </div>
                 <Separator />
                 <div className="flex flex-col gap-2">
-                  <Button 
-                    variant="ghost" 
-                    className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400"
-                    onClick={() => showInfoToast("Privacy Policy")}
-                  >
-                    <Shield className="w-4 h-4" />
-                    Privacy Policy
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400"
-                    onClick={() => showInfoToast("Contact Us")}
-                  >
-                    <Mail className="w-4 h-4" />
-                    Contact Us
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400"
-                    onClick={() => showInfoToast("About the App")}
-                  >
-                    <InfoIcon className="w-4 h-4" />
-                    About the App
-                  </Button>
+                  <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => showInfoToast("Privacy Policy")}><Shield className="w-4 h-4" />Privacy Policy</Button>
+                  <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => showInfoToast("Contact Us")}><Mail className="w-4 h-4" />Contact Us</Button>
+                  <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => showInfoToast("About the App")}><InfoIcon className="w-4 h-4" />About the App</Button>
                 </div>
               </div>
             </PopoverContent>
           </Popover>
 
-          {/* Export Button */}
           <Button 
             onClick={() => setExportRequested(true)} 
             className="rounded-full h-12 px-6 shadow-2xl bg-white hover:bg-slate-100 text-slate-900 border-none font-bold gap-2"
@@ -329,7 +352,6 @@ export default function PublicationSizeMaker() {
           </Button>
         </div>
 
-        {/* Dimensions HUD */}
         <div className="absolute bottom-32 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-black/40 backdrop-blur-xl px-4 py-1.5 rounded-full border border-white/10 text-white/70 text-[10px] font-medium tracking-wide">
           <span className="flex items-center gap-1.5">
             <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
@@ -340,37 +362,33 @@ export default function PublicationSizeMaker() {
         </div>
       </div>
 
-      {/* Bottom Horizontal Studio Dock */}
       <div className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center">
         
-        {/* Horizontal Shelf - Expands Upwards */}
         <div className={cn(
           "w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-t border-slate-200 dark:border-slate-800 transition-all duration-300 ease-in-out overflow-hidden flex flex-col",
           activeTab ? "h-24 opacity-100" : "h-0 opacity-0"
         )}>
-          <div className="flex-1 overflow-x-auto">
+          <div className="flex-1 overflow-x-auto scrollbar-hide">
             <div className="h-full flex items-center px-6 gap-4 min-w-max">
               
               {activeTab === 'platforms' && (
                 <div className="flex items-center gap-3">
-                  {PLATFORMS.map((p) => {
-                    return (
-                      <div key={p.id} className="flex flex-col items-center gap-1">
-                        <button
-                          onClick={() => handlePlatformChange(p.id)}
-                          className={cn(
-                            "w-12 h-12 rounded-xl flex items-center justify-center transition-all border p-2.5",
-                            selectedPlatform.id === p.id 
-                              ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 shadow-lg scale-110" 
-                              : "bg-slate-50 text-slate-400 border-slate-100 dark:bg-slate-800 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
-                          )}
-                        >
-                          <BrandLogo id={p.id} className="w-full h-full" />
-                        </button>
-                        <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">{p.name}</span>
-                      </div>
-                    );
-                  })}
+                  {PLATFORMS.map((p) => (
+                    <div key={p.id} className="flex flex-col items-center gap-1">
+                      <button
+                        onClick={() => handlePlatformChange(p.id)}
+                        className={cn(
+                          "w-12 h-12 rounded-xl flex items-center justify-center transition-all border p-2.5",
+                          selectedPlatform.id === p.id 
+                            ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 shadow-lg scale-110" 
+                            : "bg-slate-50 text-slate-400 border-slate-100 dark:bg-slate-800 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
+                        )}
+                      >
+                        <BrandLogo id={p.id} className="w-full h-full" />
+                      </button>
+                      <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">{p.name}</span>
+                    </div>
+                  ))}
                   <div className="w-px h-10 bg-slate-100 dark:bg-slate-800 mx-2" />
                   <div className="flex items-center gap-2">
                     {selectedPlatform.sizes.map(s => (
@@ -393,9 +411,7 @@ export default function PublicationSizeMaker() {
 
               {activeTab === 'ratios' && (
                 <div className="flex items-center gap-3">
-                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">
-                    Standard Aspect Ratios
-                  </div>
+                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">Standard Ratios</div>
                   {STANDARD_RATIOS.map((s) => (
                     <button
                       key={s.id}
@@ -416,36 +432,19 @@ export default function PublicationSizeMaker() {
 
               {activeTab === 'custom' && (
                 <div className="flex items-center gap-4">
-                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest">
-                    Custom Dimensions (PX)
-                  </div>
+                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest">Dimensions (PX)</div>
                   <div className="flex items-center gap-2">
                     <div className="flex flex-col gap-0.5">
                       <span className="text-[8px] font-bold text-slate-400 uppercase pl-1">Width</span>
-                      <Input 
-                        type="number" 
-                        value={customWidth} 
-                        onChange={(e) => setCustomWidth(e.target.value)}
-                        className="h-8 w-24 text-xs font-bold dark:bg-slate-800"
-                      />
+                      <Input type="number" value={customWidth} onChange={(e) => setCustomWidth(e.target.value)} className="h-8 w-24 text-xs font-bold dark:bg-slate-800" />
                     </div>
                     <span className="text-slate-300 mt-4">×</span>
                     <div className="flex flex-col gap-0.5">
                       <span className="text-[8px] font-bold text-slate-400 uppercase pl-1">Height</span>
-                      <Input 
-                        type="number" 
-                        value={customHeight} 
-                        onChange={(e) => setCustomHeight(e.target.value)}
-                        className="h-8 w-24 text-xs font-bold dark:bg-slate-800"
-                      />
+                      <Input type="number" value={customHeight} onChange={(e) => setCustomHeight(e.target.value)} className="h-8 w-24 text-xs font-bold dark:bg-slate-800" />
                     </div>
                   </div>
-                  <Button 
-                    onClick={handleCreateCustomSize}
-                    className="h-10 px-6 rounded-xl font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-                  >
-                    CREATE
-                  </Button>
+                  <Button onClick={handleCreateCustomSize} className="h-10 px-6 rounded-xl font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900">CREATE</Button>
                 </div>
               )}
 
@@ -453,71 +452,39 @@ export default function PublicationSizeMaker() {
                 <div className="flex items-center gap-3">
                    {colors.map((c, i) => (
                     <div key={i} className="relative group">
-                      <div 
-                        className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 shadow-md cursor-pointer hover:scale-110 transition-transform"
-                        style={{ backgroundColor: c }}
-                        title={c}
-                      />
-                      <button 
-                        onClick={() => removeColor(i)}
-                        className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <Trash2 className="w-2.5 h-2.5" />
-                      </button>
+                      <div className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 shadow-md cursor-pointer hover:scale-110 transition-transform" style={{ backgroundColor: c }} title={c} />
+                      <button onClick={() => removeColor(i)} className="absolute -top-1 -right-1 w-4 h-4 bg-destructive text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-2.5 h-2.5" /></button>
                     </div>
                   ))}
-                  <button 
-                    onClick={openLibraryForSelection}
-                    className="w-10 h-10 rounded-full border-2 border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-slate-50 dark:bg-slate-800 group"
-                    title="Add color from library"
-                  >
-                    <Plus className="w-4 h-4 group-hover:scale-125 transition-transform" />
-                  </button>
+                  <button onClick={() => setActiveTab('library')} className="w-10 h-10 rounded-full border-2 border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-slate-50 dark:bg-slate-800 group" title="Add color from library"><Plus className="w-4 h-4 group-hover:scale-125 transition-transform" /></button>
                   <div className="w-px h-10 bg-slate-100 dark:bg-slate-800 mx-2" />
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    onClick={() => setColors([...colors].sort(() => Math.random() - 0.5))} 
-                    className="text-[10px] font-bold text-slate-900 dark:text-slate-100 gap-1.5"
-                  >
-                    <RefreshCw className="w-3 h-3" /> SHUFFLE
-                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => setColors([...colors].sort(() => Math.random() - 0.5))} className="text-[10px] font-bold text-slate-900 dark:text-slate-100 gap-1.5"><RefreshCw className="w-3 h-3" /> SHUFFLE</Button>
                 </div>
               )}
 
               {activeTab === 'library' && (
                 <div className="flex items-center gap-2">
-                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">
-                    Select to Add
-                  </div>
+                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">Select to Add</div>
                   {COLOR_LIBRARY.map((c, i) => (
-                    <button
-                      key={i}
-                      onClick={() => addColor(c)}
-                      className="w-8 h-8 rounded-lg border border-white dark:border-slate-800 shadow-sm hover:scale-125 transition-transform active:scale-95"
-                      style={{ backgroundColor: c }}
-                    />
+                    <button key={i} onClick={() => addColor(c)} className="w-8 h-8 rounded-lg border border-white dark:border-slate-800 shadow-sm hover:scale-125 transition-transform active:scale-95" style={{ backgroundColor: c }} />
                   ))}
                 </div>
               )}
 
               {activeTab === 'styles' && (
                 <div className="flex items-center gap-2">
-                  {[
-                    'solid', 'linear-gradient', 'radial-gradient', 'conic-gradient', 
-                    'mesh-gradient', 'dots', 'stripes', 'grid', 'waves'
-                  ].map((s) => (
+                  {RENDER_STYLES.map((s) => (
                     <button
-                      key={s}
-                      onClick={() => setStyle(s as RenderStyle)}
+                      key={s.id}
+                      onClick={() => setStyle(s.id)}
                       className={cn(
                         "px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border whitespace-nowrap",
-                        style === s 
+                        style === s.id 
                           ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 shadow-lg scale-105" 
                           : "bg-slate-50 text-slate-500 border-slate-100 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 hover:border-primary/20"
                       )}
                     >
-                      {s.replace('-', ' ')}
+                      {s.label}
                     </button>
                   ))}
                 </div>
@@ -527,76 +494,16 @@ export default function PublicationSizeMaker() {
           </div>
         </div>
 
-        {/* The Dock Bar */}
         <div className="w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-6 py-2 flex items-center justify-between shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] transition-colors duration-300">
-          
-          {/* Handle Line Trigger */}
-          <div 
-            className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-1 bg-slate-200 dark:bg-slate-700 rounded-full cursor-pointer hover:bg-primary/40 transition-colors"
-            onClick={() => setActiveTab(activeTab ? null : 'platforms')}
-          />
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-1 bg-slate-200 dark:bg-slate-700 rounded-full cursor-pointer hover:bg-primary/40 transition-colors" onClick={() => setActiveTab(activeTab ? null : 'platforms')} />
 
           <div className="flex items-center gap-1">
-            <button 
-              onClick={() => handleTabToggle('platforms')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'platforms' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-              )}
-              title="Social Platforms"
-            >
-              <Smartphone className="w-5 h-5" />
-            </button>
-            <button 
-              onClick={() => handleTabToggle('ratios')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'ratios' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-              )}
-              title="Standard Aspect Ratios"
-            >
-              <Ruler className="w-5 h-5" />
-            </button>
-            <button 
-              onClick={() => handleTabToggle('custom')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'custom' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-              )}
-              title="Custom Dimensions"
-            >
-              <Maximize className="w-5 h-5" />
-            </button>
-            <button 
-              onClick={() => handleTabToggle('palette')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'palette' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-              )}
-              title="Active Palette"
-            >
-              <Palette className="w-5 h-5" />
-            </button>
-            <button 
-              onClick={() => handleTabToggle('library')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'library' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-              )}
-              title="Color Library"
-            >
-              <Grid3X3 className="w-5 h-5" />
-            </button>
-            <button 
-              onClick={() => handleTabToggle('styles')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'styles' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-              )}
-              title="Render Styles"
-            >
-              <Paintbrush className="w-5 h-5" />
-            </button>
+            <button onClick={() => handleTabToggle('platforms')} className={cn("w-10 h-10 rounded-full flex items-center justify-center transition-all", activeTab === 'platforms' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800")} title="Social Platforms"><Smartphone className="w-5 h-5" /></button>
+            <button onClick={() => handleTabToggle('ratios')} className={cn("w-10 h-10 rounded-full flex items-center justify-center transition-all", activeTab === 'ratios' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800")} title="Standard Ratios"><Ruler className="w-5 h-5" /></button>
+            <button onClick={() => handleTabToggle('custom')} className={cn("w-10 h-10 rounded-full flex items-center justify-center transition-all", activeTab === 'custom' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800")} title="Custom Dimensions"><Maximize className="w-5 h-5" /></button>
+            <button onClick={() => handleTabToggle('palette')} className={cn("w-10 h-10 rounded-full flex items-center justify-center transition-all", activeTab === 'palette' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800")} title="Active Palette"><Palette className="w-5 h-5" /></button>
+            <button onClick={() => handleTabToggle('library')} className={cn("w-10 h-10 rounded-full flex items-center justify-center transition-all", activeTab === 'library' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800")} title="Color Library"><Grid3X3 className="w-5 h-5" /></button>
+            <button onClick={() => handleTabToggle('styles')} className={cn("w-10 h-10 rounded-full flex items-center justify-center transition-all", activeTab === 'styles' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800")} title="Render Styles"><Paintbrush className="w-5 h-5" /></button>
           </div>
 
           <div className="flex items-center gap-4">

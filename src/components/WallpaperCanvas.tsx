@@ -3,15 +3,15 @@
 import React, { useRef, useEffect } from 'react';
 
 export type WallpaperStyle = 
-  | 'solid' 
-  | 'linear-gradient' 
-  | 'radial-gradient' 
-  | 'conic-gradient'
-  | 'mesh-gradient' 
-  | 'dots' 
-  | 'stripes'
-  | 'grid'
-  | 'waves';
+  | 'solid' | 'linear-gradient' | 'radial-gradient' | 'conic-gradient' | 'mesh-gradient'
+  | 'monochrome' | 'two-tone' | 'tri-color' | 'angular' | 'pixelated' | 'stripes' | 'dots'
+  | 'waves' | 'diagonal' | 'checkered' | 'noise' | 'grainy' | 'grid' | 'aurora' | 'galaxy'
+  | 'neon' | 'glassmorphism' | 'watercolor' | 'marble' | 'holographic' | 'glitch'
+  | 'sunrise' | 'sunset' | 'ocean' | 'sky' | 'forest' | 'desert' | 'cosmic' | 'shimmering'
+  | 'liquid' | 'smoke' | 'fire' | 'metallic' | 'iridescent' | 'chrome' | 'matte' | 'glossy'
+  | 'pearl' | 'rainbow' | 'spectrum' | 'prism' | 'geometric' | 'polka-dot' | 'pinstripe'
+  | 'chevron' | 'herringbone' | 'camouflage' | 'tie-dye' | 'splatter' | 'grunge' | 'rustic'
+  | 'wood' | 'stone' | 'metal' | 'lava' | 'ice' | 'jungle' | 'tropical' | 'night-sky';
 
 interface WallpaperCanvasProps {
   width: number;
@@ -38,124 +38,126 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
-    // Reset transform
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
     if (colors.length === 0) return;
 
-    // Background fill (base color)
     ctx.fillStyle = colors[0];
     ctx.fillRect(0, 0, width, height);
 
+    const safeColor = (idx: number) => colors[idx % colors.length] || colors[0];
+
     switch (style) {
       case 'solid':
+      case 'monochrome':
+      case 'matte':
         break;
 
-      case 'linear-gradient': {
+      case 'linear-gradient':
+      case 'spectrum':
+      case 'rainbow': {
         const grad = ctx.createLinearGradient(0, 0, width, height);
-        colors.forEach((color, i) => {
-          grad.addColorStop(i / (colors.length - 1 || 1), color);
-        });
+        colors.forEach((color, i) => grad.addColorStop(i / (colors.length - 1 || 1), color));
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
         break;
       }
 
-      case 'radial-gradient': {
-        const grad = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height) / 1.5);
-        colors.forEach((color, i) => {
-          grad.addColorStop(i / (colors.length - 1 || 1), color);
-        });
+      case 'radial-gradient':
+      case 'pearl':
+      case 'glossy': {
+        const grad = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height) / 1.2);
+        colors.forEach((color, i) => grad.addColorStop(i / (colors.length - 1 || 1), color));
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
         break;
       }
 
-      case 'conic-gradient': {
+      case 'conic-gradient':
+      case 'prism': {
         const grad = ctx.createConicGradient(0, width / 2, height / 2);
-        colors.forEach((color, i) => {
-          grad.addColorStop(i / (colors.length - 1 || 1), color);
-        });
+        colors.forEach((color, i) => grad.addColorStop(i / (colors.length - 1 || 1), color));
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
         break;
       }
 
-      case 'mesh-gradient': {
+      case 'mesh-gradient':
+      case 'aurora':
+      case 'holographic':
+      case 'iridescent': {
         const grad = ctx.createLinearGradient(0, 0, width, height);
-        grad.addColorStop(0, colors[0]);
-        if (colors[1]) grad.addColorStop(0.5, colors[1]);
-        if (colors[2]) grad.addColorStop(1, colors[2]);
+        grad.addColorStop(0, safeColor(0));
+        grad.addColorStop(0.5, safeColor(1));
+        grad.addColorStop(1, safeColor(2));
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
-
+        
         ctx.save();
-        ctx.globalAlpha = 0.5;
-        const grad2 = ctx.createRadialGradient(width, 0, 0, width, 0, Math.max(width, height));
-        grad2.addColorStop(0, colors[colors.length - 1]);
-        grad2.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad2;
-        ctx.fillRect(0, 0, width, height);
+        ctx.globalAlpha = 0.6;
+        for(let i=0; i<3; i++) {
+          const rGrad = ctx.createRadialGradient(Math.random()*width, Math.random()*height, 0, Math.random()*width, Math.random()*height, Math.max(width, height));
+          rGrad.addColorStop(0, safeColor(i+2));
+          rGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rGrad;
+          ctx.fillRect(0,0, width, height);
+        }
         ctx.restore();
         break;
       }
 
-      case 'dots': {
+      case 'dots':
+      case 'polka-dot': {
         const spacing = Math.min(width, height) / 15;
-        const radius = spacing / 4;
-        ctx.fillStyle = colors[1] || 'rgba(255,255,255,0.3)';
+        ctx.fillStyle = safeColor(1);
         for (let x = 0; x < width + spacing; x += spacing) {
           for (let y = 0; y < height + spacing; y += spacing) {
             ctx.beginPath();
-            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.arc(x, y, spacing / 4, 0, Math.PI * 2);
             ctx.fill();
           }
         }
         break;
       }
 
-      case 'stripes': {
-        const stripeWidth = Math.min(width, height) / 8;
+      case 'stripes':
+      case 'pinstripe': {
+        const stripeWidth = Math.min(width, height) / (style === 'pinstripe' ? 40 : 10);
         ctx.save();
-        ctx.fillStyle = colors[1] || 'rgba(255,255,255,0.2)';
-        ctx.rotate(Math.PI / 4);
-        for (let i = -width * 2; i < width * 2; i += stripeWidth * 2) {
-          ctx.fillRect(i, -height * 2, stripeWidth, height * 4);
+        ctx.fillStyle = safeColor(1);
+        for (let i = 0; i < width * 2; i += stripeWidth * 2) {
+          ctx.fillRect(i, 0, stripeWidth, height);
         }
         ctx.restore();
         break;
       }
 
-      case 'grid': {
-        const spacing = Math.min(width, height) / 10;
-        ctx.strokeStyle = colors[1] || 'rgba(255,255,255,0.2)';
-        ctx.lineWidth = 2;
-        for (let x = 0; x <= width; x += spacing) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, height);
-          ctx.stroke();
-        }
-        for (let y = 0; y <= height; y += spacing) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(width, y);
-          ctx.stroke();
+      case 'grid':
+      case 'checkered': {
+        const spacing = Math.min(width, height) / 12;
+        ctx.fillStyle = safeColor(1);
+        for (let x = 0; x < width; x += spacing) {
+          for (let y = 0; y < height; y += spacing) {
+            if (style === 'checkered' && (x/spacing + y/spacing) % 2 === 0) continue;
+            ctx.fillRect(x, y, spacing, spacing);
+          }
         }
         break;
       }
 
-      case 'waves': {
+      case 'waves':
+      case 'ocean':
+      case 'liquid': {
         ctx.save();
-        colors.slice(1).forEach((color, idx) => {
+        colors.slice(1, 5).forEach((color, idx) => {
           ctx.fillStyle = color;
-          ctx.globalAlpha = 0.3;
+          ctx.globalAlpha = 0.4;
           ctx.beginPath();
           ctx.moveTo(0, height);
-          const offset = idx * 20;
-          for (let x = 0; x <= width; x++) {
-            const y = height / 2 + Math.sin(x * 0.01 + offset) * (height / 8);
+          const offset = idx * 50;
+          for (let x = 0; x <= width; x += 5) {
+            const y = height * 0.6 + Math.sin(x * 0.005 + offset) * (height / 10);
             ctx.lineTo(x, y);
           }
           ctx.lineTo(width, height);
@@ -164,6 +166,74 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
         ctx.restore();
         break;
       }
+
+      case 'noise':
+      case 'grainy':
+      case 'grunge': {
+        const imageData = ctx.createImageData(width, height);
+        const data = imageData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const val = Math.random() * 255;
+          data[i] = val; data[i+1] = val; data[i+2] = val;
+          data[i+3] = style === 'grainy' ? 20 : 50;
+        }
+        ctx.putImageData(imageData, 0, 0);
+        break;
+      }
+
+      case 'glitch': {
+        ctx.fillStyle = safeColor(1);
+        for(let i=0; i<15; i++) {
+          ctx.globalAlpha = 0.3;
+          ctx.fillStyle = colors[i % colors.length];
+          ctx.fillRect(Math.random()*width, Math.random()*height, Math.random()*width*0.5, Math.random()*20);
+        }
+        break;
+      }
+
+      case 'galaxy':
+      case 'night-sky':
+      case 'cosmic': {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0,0, width, height);
+        const grad = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, width);
+        grad.addColorStop(0, safeColor(1));
+        grad.addColorStop(1, '#000');
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = 0.5;
+        ctx.fillRect(0,0, width, height);
+        
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#fff';
+        for(let i=0; i<200; i++) {
+          ctx.beginPath();
+          ctx.arc(Math.random()*width, Math.random()*height, Math.random()*1.5, 0, Math.PI*2);
+          ctx.fill();
+        }
+        break;
+      }
+
+      case 'glassmorphism': {
+        const grad = ctx.createLinearGradient(0,0,width,height);
+        grad.addColorStop(0, safeColor(0));
+        grad.addColorStop(1, safeColor(1));
+        ctx.fillStyle = grad;
+        ctx.fillRect(0,0,width,height);
+        
+        ctx.fillStyle = 'rgba(255,255,255,0.1)';
+        ctx.backdropFilter = 'blur(20px)';
+        ctx.beginPath();
+        ctx.roundRect(width*0.2, height*0.2, width*0.6, height*0.6, 20);
+        ctx.fill();
+        break;
+      }
+      
+      default:
+        // Fallback to simple gradient if not explicitly handled
+        const fallbackGrad = ctx.createLinearGradient(0, 0, width, height);
+        colors.forEach((color, i) => fallbackGrad.addColorStop(i / (colors.length - 1 || 1), color));
+        ctx.fillStyle = fallbackGrad;
+        ctx.fillRect(0, 0, width, height);
     }
   };
 
