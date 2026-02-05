@@ -1,21 +1,19 @@
 
 "use client";
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { 
-  Instagram, 
-  Twitter, 
-  Linkedin, 
   Facebook,
-  Youtube,
-  Twitch,
   MessageCircle,
+  Instagram,
   Video,
   MessagesSquare,
   MessageSquare,
   Ghost,
+  Twitter,
   Pin,
   Info,
+  Linkedin,
   Send,
   Globe,
   PlayCircle,
@@ -28,21 +26,16 @@ import {
   Layout, 
   RefreshCw,
   Plus,
-  Pipette,
   Trash2,
   Settings,
   Maximize2,
   Paintbrush,
   Grid3X3,
-  Check,
-  GripHorizontal,
-  ChevronUp,
 } from 'lucide-react';
 import { PLATFORMS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 const ICON_MAP: Record<string, any> = {
   Facebook,
@@ -64,8 +57,8 @@ const ICON_MAP: Record<string, any> = {
   Cloud,
   Hash,
   Vimeo: Video,
-  Twitch,
-  Youtube,
+  Twitch: Video,
+  Youtube: Video,
 };
 
 const COLOR_LIBRARY = [
@@ -125,11 +118,6 @@ export default function PublicationSizeMaker() {
     }
   };
 
-  const addRandomFromLibrary = () => {
-    const randomColor = COLOR_LIBRARY[Math.floor(Math.random() * COLOR_LIBRARY.length)];
-    addColor(randomColor);
-  };
-
   const removeColor = (index: number) => {
     if (colors.length > 1) {
       const newColors = [...colors];
@@ -140,6 +128,10 @@ export default function PublicationSizeMaker() {
 
   const handleTabToggle = (tab: ActiveTab) => {
     setActiveTab(activeTab === tab ? null : tab);
+  };
+
+  const openLibraryForSelection = () => {
+    setActiveTab('library');
   };
 
   return (
@@ -261,13 +253,19 @@ export default function PublicationSizeMaker() {
                     </div>
                   ))}
                   <button 
-                    onClick={addRandomFromLibrary}
-                    className="w-10 h-10 rounded-full border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-slate-50"
+                    onClick={openLibraryForSelection}
+                    className="w-10 h-10 rounded-full border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-slate-50 group"
+                    title="Add color from library"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-4 h-4 group-hover:scale-125 transition-transform" />
                   </button>
                   <div className="w-px h-10 bg-slate-100 mx-2" />
-                  <Button variant="ghost" size="sm" onClick={() => setColors([...colors].sort(() => Math.random() - 0.5))} className="text-[10px] font-bold text-primary gap-1.5">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setColors([...colors].sort(() => Math.random() - 0.5))} 
+                    className="text-[10px] font-bold text-primary gap-1.5"
+                  >
                     <RefreshCw className="w-3 h-3" /> SHUFFLE
                   </Button>
                 </div>
@@ -275,11 +273,14 @@ export default function PublicationSizeMaker() {
 
               {activeTab === 'library' && (
                 <div className="flex items-center gap-2">
+                  <div className="px-2 py-1 bg-slate-100 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">
+                    Select to Add
+                  </div>
                   {COLOR_LIBRARY.map((c, i) => (
                     <button
                       key={i}
                       onClick={() => addColor(c)}
-                      className="w-8 h-8 rounded-lg border border-white shadow-sm hover:scale-110 transition-transform"
+                      className="w-8 h-8 rounded-lg border border-white shadow-sm hover:scale-125 transition-transform active:scale-95"
                       style={{ backgroundColor: c }}
                     />
                   ))}
@@ -313,15 +314,15 @@ export default function PublicationSizeMaker() {
                 <div className="flex items-center gap-8 text-[10px] font-bold text-slate-400">
                   <div className="flex flex-col">
                     <span className="uppercase tracking-widest opacity-50">Render Engine</span>
-                    <span className="text-green-500 font-black">v2.7.0 STUDIO PRO</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="uppercase tracking-widest opacity-50">Export Quality</span>
-                    <span className="text-slate-900 font-black">24-BIT PNG LOSSLESS</span>
+                    <span className="text-green-500 font-black">v3.0.0 CURATED</span>
                   </div>
                   <div className="flex flex-col">
                     <span className="uppercase tracking-widest opacity-50">Active Layers</span>
                     <span className="text-slate-900 font-black">{colors.length} LAYERS</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="uppercase tracking-widest opacity-50">Color Scope</span>
+                    <span className="text-slate-900 font-black">PRIVATE LIBRARY</span>
                   </div>
                 </div>
               )}
@@ -335,7 +336,7 @@ export default function PublicationSizeMaker() {
           
           {/* Handle Line Trigger */}
           <div 
-            className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-1 bg-white/20 backdrop-blur-md rounded-full cursor-pointer hover:bg-white/40 transition-colors"
+            className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-1 bg-slate-200 rounded-full cursor-pointer hover:bg-primary/40 transition-colors"
             onClick={() => setActiveTab(activeTab ? null : 'platforms')}
           />
 
@@ -381,7 +382,7 @@ export default function PublicationSizeMaker() {
           <div className="flex items-center gap-4">
             <div className="hidden sm:flex flex-col text-right">
               <span className="text-[10px] font-bold text-slate-900 leading-none">SIZEMAKER PRO</span>
-              <span className="text-[8px] font-medium text-slate-400 uppercase tracking-widest">Studio Workspace</span>
+              <span className="text-[8px] font-medium text-slate-400 uppercase tracking-widest">Workspace</span>
             </div>
             <button 
               onClick={() => handleTabToggle('settings')}
