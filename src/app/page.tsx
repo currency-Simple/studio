@@ -106,7 +106,7 @@ const generateColorLibrary = () => {
 
 const COLOR_LIBRARY = generateColorLibrary();
 
-type RenderStyle = 
+export type RenderStyle = 
   | 'solid' 
   | 'linear-gradient' 
   | 'radial-gradient' 
@@ -119,7 +119,10 @@ type RenderStyle =
   | 'waves'
   | 'bokeh'
   | 'noise'
-  | 'triangles';
+  | 'triangles'
+  | 'shapes'
+  | 'emojis'
+  | 'drawings';
 
 export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
@@ -223,7 +226,7 @@ export default function PublicationSizeMaker() {
         
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
+            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110" title="Platforms">
               <Maximize2 className="w-5 h-5" />
             </Button>
           </PopoverTrigger>
@@ -282,7 +285,7 @@ export default function PublicationSizeMaker() {
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
+            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110" title="Active Palette">
               <Palette className="w-5 h-5" />
             </Button>
           </PopoverTrigger>
@@ -331,7 +334,7 @@ export default function PublicationSizeMaker() {
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
+            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110" title="Color Library">
               <Grid3X3 className="w-5 h-5" />
             </Button>
           </PopoverTrigger>
@@ -364,7 +367,7 @@ export default function PublicationSizeMaker() {
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
+            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110" title="Render Style">
               <Paintbrush className="w-5 h-5" />
             </Button>
           </PopoverTrigger>
@@ -373,7 +376,7 @@ export default function PublicationSizeMaker() {
               <div className="flex items-center gap-2 text-primary font-bold text-[10px] uppercase tracking-widest">
                 <Paintbrush className="w-3 h-3" /> Render Style
               </div>
-              <ScrollArea className="h-64 pr-2">
+              <ScrollArea className="h-80 pr-2">
                 <div className="grid grid-cols-1 gap-1.5">
                   {[
                     { id: 'solid', label: 'Solid Color' },
@@ -388,7 +391,10 @@ export default function PublicationSizeMaker() {
                     { id: 'waves', label: 'Flowing Waves' },
                     { id: 'bokeh', label: 'Bokeh Lights' },
                     { id: 'noise', label: 'Film Grain' },
-                    { id: 'triangles', label: 'Low Poly' }
+                    { id: 'triangles', label: 'Low Poly' },
+                    { id: 'shapes', label: 'Geometric Shapes' },
+                    { id: 'emojis', label: 'Emoji Pattern' },
+                    { id: 'drawings', label: 'Generative Drawing' }
                   ].map((s) => (
                     <button
                       key={s.id}
@@ -414,7 +420,7 @@ export default function PublicationSizeMaker() {
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
+            <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110" title="Settings">
               <Settings className="w-5 h-5" />
             </Button>
           </PopoverTrigger>
@@ -435,7 +441,7 @@ export default function PublicationSizeMaker() {
                   </div>
                 </div>
                 <p className="text-[9px] text-slate-300 text-center font-medium leading-relaxed px-2">
-                  Version 2.5.0 (Build 1024)<br/>
+                  Version 2.6.0 (Build 1032)<br/>
                   Powered by SizeMaker Studio Engine
                 </p>
               </div>
@@ -447,7 +453,7 @@ export default function PublicationSizeMaker() {
 
       <footer className="absolute bottom-4 left-6 z-10 hidden lg:block">
         <p className="text-[9px] text-white/30 font-black uppercase tracking-[0.2em]">
-          &copy; {new Date().getFullYear()} SIZEMAKER STUDIO // CLOUD RENDER v2.5
+          &copy; {new Date().getFullYear()} SIZEMAKER STUDIO // CLOUD RENDER v2.6
         </p>
       </footer>
     </div>

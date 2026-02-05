@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect } from 'react';
 
-type WallpaperStyle = 
+export type WallpaperStyle = 
   | 'solid' 
   | 'linear-gradient' 
   | 'radial-gradient' 
@@ -15,7 +15,10 @@ type WallpaperStyle =
   | 'waves'
   | 'bokeh'
   | 'noise'
-  | 'triangles';
+  | 'triangles'
+  | 'shapes'
+  | 'emojis'
+  | 'drawings';
 
 interface WallpaperCanvasProps {
   width: number;
@@ -52,9 +55,12 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
     ctx.fillStyle = colors[0];
     ctx.fillRect(0, 0, width, height);
 
+    // Simple pseudo-random for consistent look during re-renders if needed
+    // But since it redraws on style change, it's fine
+    const rand = (max: number) => Math.random() * max;
+
     switch (style) {
       case 'solid':
-        // Already handled by base fill
         break;
 
       case 'linear-gradient': {
@@ -185,10 +191,10 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
       case 'bokeh': {
         ctx.save();
         for (let i = 0; i < 20; i++) {
-          const x = Math.random() * width;
-          const y = Math.random() * height;
-          const r = Math.random() * (Math.min(width, height) / 3);
-          const color = colors[Math.floor(Math.random() * colors.length)];
+          const x = rand(width);
+          const y = rand(height);
+          const r = rand(Math.min(width, height) / 3);
+          const color = colors[Math.floor(rand(colors.length))];
           
           const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
           grad.addColorStop(0, color);
@@ -207,8 +213,8 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
       case 'noise': {
         ctx.save();
         for (let i = 0; i < 5000; i++) {
-          const x = Math.random() * width;
-          const y = Math.random() * height;
+          const x = rand(width);
+          const y = rand(height);
           ctx.fillStyle = colors[1] || 'rgba(255,255,255,0.2)';
           ctx.fillRect(x, y, 1, 1);
         }
@@ -222,7 +228,7 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
         ctx.globalAlpha = 0.2;
         for (let x = -size; x < width + size; x += size) {
           for (let y = -size; y < height + size; y += size) {
-            const color = colors[Math.floor(Math.random() * colors.length)];
+            const color = colors[Math.floor(rand(colors.length))];
             ctx.fillStyle = color;
             ctx.beginPath();
             ctx.moveTo(x + size / 2, y);
@@ -231,6 +237,89 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
             ctx.closePath();
             ctx.fill();
           }
+        }
+        ctx.restore();
+        break;
+      }
+
+      case 'shapes': {
+        ctx.save();
+        for (let i = 0; i < 15; i++) {
+          const x = rand(width);
+          const y = rand(height);
+          const size = rand(Math.min(width, height) / 3);
+          const color = colors[Math.floor(rand(colors.length))];
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.4;
+          const type = Math.floor(rand(3));
+          
+          if (type === 0) { // Circle
+            ctx.beginPath();
+            ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (type === 1) { // Rectangle
+            ctx.fillRect(x - size/2, y - size/2, size, size);
+          } else { // Triangle
+            ctx.beginPath();
+            ctx.moveTo(x, y - size / 2);
+            ctx.lineTo(x + size / 2, y + size / 2);
+            ctx.lineTo(x - size / 2, y + size / 2);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+        break;
+      }
+
+      case 'emojis': {
+        ctx.save();
+        const emojis = ['✨', '🎨', '🌈', '💎', '🔥', '🌸', '⚡️', '🌟', '🍀', '🍎'];
+        const fontSize = Math.min(width, height) / 10;
+        ctx.font = `${fontSize}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        for (let i = 0; i < 20; i++) {
+          const emoji = emojis[Math.floor(rand(emojis.length))];
+          const x = rand(width);
+          const y = rand(height);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(rand(Math.PI * 2));
+          ctx.fillText(emoji, 0, 0);
+          ctx.restore();
+        }
+        ctx.restore();
+        break;
+      }
+
+      case 'drawings': {
+        ctx.save();
+        ctx.strokeStyle = colors[1] || 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = 0.5;
+
+        for (let i = 0; i < 5; i++) {
+          const startX = rand(width);
+          const startY = rand(height);
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          
+          let currX = startX;
+          let currY = startY;
+          
+          for (let j = 0; j < 50; j++) {
+            const nextX = currX + (rand(100) - 50);
+            const nextY = currY + (rand(100) - 50);
+            const cpX = currX + (rand(100) - 50);
+            const cpY = currY + (rand(100) - 50);
+            ctx.quadraticCurveTo(cpX, cpY, nextX, nextY);
+            currX = nextX;
+            currY = nextY;
+          }
+          ctx.stroke();
         }
         ctx.restore();
         break;
