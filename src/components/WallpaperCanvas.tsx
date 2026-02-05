@@ -3,7 +3,7 @@
 
 import React, { useRef, useEffect } from 'react';
 
-export type WallpaperStyle = 'grid';
+export type WallpaperStyle = 'solid' | 'linear-gradient';
 
 interface WallpaperCanvasProps {
   width: number;
@@ -35,23 +35,28 @@ export const WallpaperCanvas: React.FC<WallpaperCanvasProps> = ({
 
     if (colors.length === 0) return;
 
-    ctx.fillStyle = colors[0];
-    ctx.fillRect(0, 0, width, height);
-
     const safeColor = (idx: number) => colors[idx % colors.length] || colors[0];
 
     switch (style) {
-      case 'grid': {
-        const spacing = Math.min(width, height) / 12;
-        ctx.fillStyle = safeColor(1);
-        for (let x = 0; x < width; x += spacing) {
-          for (let y = 0; y < height; y += spacing) {
-            ctx.fillRect(x, y, spacing, spacing);
-          }
-        }
+      case 'solid': {
+        ctx.fillStyle = safeColor(0);
+        ctx.fillRect(0, 0, width, height);
         break;
       }
-      
+      case 'linear-gradient': {
+        const gradient = ctx.createLinearGradient(0, 0, width, height);
+        if (colors.length === 1) {
+          gradient.addColorStop(0, safeColor(0));
+          gradient.addColorStop(1, safeColor(0));
+        } else {
+          colors.forEach((color, index) => {
+            gradient.addColorStop(index / (colors.length - 1), color);
+          });
+        }
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+        break;
+      }
       default:
         ctx.fillStyle = safeColor(0);
         ctx.fillRect(0, 0, width, height);

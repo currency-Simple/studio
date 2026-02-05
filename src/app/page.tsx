@@ -139,7 +139,7 @@ export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
   const [selectedSize, setSelectedSize] = useState<PlatformSize>(PLATFORMS[0].sizes[0]);
   const [colors, setColors] = useState<string[]>(['#0C2B4E', '#1A3D64', '#FFF8D4']);
-  const [style, setStyle] = useState<WallpaperStyle>('grid');
+  const [style, setStyle] = useState<WallpaperStyle>('solid');
   const [exportRequested, setExportRequested] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>(null);
   const [isDark, setIsDark] = useState(false);
@@ -219,7 +219,8 @@ export default function PublicationSizeMaker() {
   };
 
   const RENDER_STYLES: { id: WallpaperStyle; label: string }[] = [
-    { id: 'grid', label: 'Grid' }
+    { id: 'solid', label: 'Solid' },
+    { id: 'linear-gradient', label: 'Gradient' }
   ];
 
   return (
