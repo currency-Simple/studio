@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Download, 
   Palette, 
@@ -9,18 +9,29 @@ import {
   Plus,
   Trash2,
   Settings,
-  Maximize2,
   Paintbrush,
   Grid3X3,
   Ruler,
   Maximize,
   Smartphone,
+  Moon,
+  Sun,
+  Shield,
+  Mail,
+  Info as InfoIcon
 } from 'lucide-react';
 import { PLATFORMS, STANDARD_RATIOS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Separator } from "@/components/ui/separator";
+import { toast } from "@/hooks/use-toast";
 
 // Official Brand Logos as SVGs
 const BrandLogo = ({ id, className }: { id: string; className?: string }) => {
@@ -52,7 +63,7 @@ const BrandLogo = ({ id, className }: { id: string; className?: string }) => {
     case 'snapchat':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-          <path d="M12 0C9.17 0 6.64 1.05 4.71 2.77 4.15 3.26 3.65 3.82 3.22 4.43c-.22.3-.41.62-.57.96-.16.34-.28.69-.35 1.06-.03.14-.04.28-.05.42 0 .21.01.42.04.63.1 1.14.65 2.13 1.47 2.76 0 .28.02.56.05.83.02.13.04.25.07.38.03.1.06.19.09.29l.06.18c.03.07.06.14.1.21.03.06.06.13.1.19l.05.1c.14.25.3.49.48.72.04.05.08.1.12.15.15.18.31.36.48.53.07.07.15.14.23.21.13.11.27.22.41.32.11.08.23.16.35.24.18.12.37.23.57.34.12.06.24.12.37.18.3.14.63.26.98.37l.34.1c.1.03.19.05.29.07l.38.08c.11.02.23.03.35.05.13.01.26.02.4.02h.1c.14 0 .28-.01.42-.02.11-.01.21-.02.32-.04.15-.02.29-.05.44-.08l.3-.07c.14-.04.27-.08.41-.13l.35-.12c.16-.06.32-.13.47-.21l.13-.07c.38-.21.72-.47 1.02-.77.16-.16.3-.34.43-.53.07-.1.13-.21.19-.32l.06-.12c.03-.07.06-.14.09-.22l.09-.27c.02-.07.05-.14.07-.22.02-.08.04-.15.05-.23.04-.2.07-.41.08-.63.01-.2.01-.4 0-.6.04-.45.02-.91-.07-1.36.19-.11.36-.25.51-.4.18-.18.33-.38.45-.6l.08-.15c.07-.15.13-.3.17-.46.01-.04.02-.09.03-.13.04-.18.06-.37.07-.56 0-.07.01-.14.01-.21.01-.17 0-.34-.02-.51-.01-.06-.01-.11-.02-.17-.03-.22-.09-.44-.18-.65-.08-.2-.18-.39-.31-.56l-.08-.1c-.01-.01-.02-.02-.03-.03-.18-.23-.4-.44-.65-.62-.12-.09-.26-.17-.4-.24-.46-.23-.97-.4-1.51-.49V6.44c0-3.56-2.89-6.44-6.44-6.44z"/>
+          <path d="M12 24c-1.2 0-1.9-.3-2.6-.7-.6-.3-1.1-.9-1.3-1.6-.1-.2-.1-.5-.1-.7s0-.4.1-.7c-.1-.3-.2-.5-.4-.7-.2-.2-.5-.4-.8-.4-.3 0-.6-.1-.8-.3-.2-.2-.3-.5-.3-.9 0-.2.1-.4.2-.6s.3-.4.5-.5c.2-.1.4-.2.6-.4.2-.2.4-.4.5-.7s.2-.6.2-.9V9.5c0-1.2.2-2.3.6-3.3.4-1 1-1.8 1.8-2.5C9.9 2.8 10.9 2.2 12 2s2.1.1 3 .6c.9.5 1.7 1.2 2.2 2.1s.8 1.9.8 3v1.8c0 .3.1.6.2.9s.3.5.5.7.4.3.6.4.3.3.5.5c.2.2.2.4.2.6 0 .4-.1.7-.3.9-.2.2-.5.3-.8.3-.3 0-.6.2-.8.4s-.3.4-.4.7c0 .3.1.5.1.7s0 .5-.1.7c-.2.7-.7 1.3-1.3 1.6-.7.4-1.4.7-2.6.7zm0-2c.8 0 1.2-.2 1.6-.4.3-.2.6-.5.7-.9v-1.1c0-.5.2-1 .5-1.3.3-.3.8-.5 1.3-.5.3 0 .5-.1.7-.3.2-.2.3-.5.3-.8 0-.3-.1-.6-.3-.8-.2-.2-.5-.3-.8-.3s-.6-.2-.8-.4-.3-.5-.3-.9V9.5c0-1.1-.3-2.1-.9-3-.6-.9-1.5-1.5-2.6-1.5s-2 .6-2.6 1.5c-.6.9-.9 1.9-.9 3v4.8c0 .4-.1.7-.3.9s-.5.4-.8.4c-.3 0-.6.1-.8.3-.2.2-.3.5-.3.8 0 .3.1.6.3.8.2.2.4.3.7.3.5 0 1 .2 1.3.5.3.3.5.8.5 1.3v1.1c.1.4.4.7.7.9.4.2.8.4 1.6.4z"/>
         </svg>
       );
     case 'twitter':
@@ -94,7 +105,7 @@ const BrandLogo = ({ id, className }: { id: string; className?: string }) => {
     case 'threads':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-          <path d="M15.111 12.333c0 .889-.722 1.611-1.611 1.611s-1.611-.722-1.611-1.611.722-1.611 1.611-1.611 1.611.722 1.611 1.611zm8.889.167c0 5.944-4.833 10.778-10.778 10.778-5.944 0-10.778-4.833-10.778-10.778C2.444 6.556 7.278 1.722 13.222 1.722c5.944 0 10.778 4.833 10.778 10.778zm-4.722-1.833c.111-4.111-2.944-7.444-6.889-7.444-3.944 0-7.056 3.333-7.056 7.444 0 3.889 2.889 7.167 6.667 7.167h.333c1.556 0 2.889-.667 3.833-1.722.611-.667.889-1.5.889-2.333v-1.167c0-1.833-1.5-3.333-3.333-3.333s-3.333 1.5-3.333 3.333 1.5 3.333 3.333 3.333h.111c.889 0 1.667-.389 2.222-1.056l.056.056c0 .889-.722 1.611-1.611 1.611h-.111c-2.389 0-4.333-1.944-4.333-4.333s1.944-4.333 4.333-4.333 4.333 1.944 4.333 4.333v.389c0 .611-.222 1.111-.556 1.444-.333.333-.778.5-1.278.5-.833 0-1.5-.667-1.5-1.5v-1.167c0-1 1-2 2-2s2 1 2 2v1.167c0 .222-.056.444-.167.611-.556.889-1.5 1.5-2.611 1.5h-.333c-3.111 0-5.611-2.556-5.611-5.667s2.556-5.667 5.667-5.667c2.833 0 5.222 2.111 5.556 4.889.056.278.111.556.111.833v.111z"/>
+          <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm0 18c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6zm4-6c0 2.2-1.8 4-4 4s-4-1.8-4-4 1.8-4 4-4 4 1.8 4 4z"/>
         </svg>
       );
     case 'twitch':
@@ -132,7 +143,7 @@ export type RenderStyle =
   | 'grid'
   | 'waves';
 
-type ActiveTab = 'platforms' | 'ratios' | 'custom' | 'palette' | 'library' | 'styles' | 'settings' | null;
+type ActiveTab = 'platforms' | 'ratios' | 'custom' | 'palette' | 'library' | 'styles' | null;
 
 export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
@@ -141,10 +152,29 @@ export default function PublicationSizeMaker() {
   const [style, setStyle] = useState<RenderStyle>('linear-gradient');
   const [exportRequested, setExportRequested] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>(null);
+  const [isDark, setIsDark] = useState(false);
 
   // Custom size state
   const [customWidth, setCustomWidth] = useState<string>('1080');
   const [customHeight, setCustomHeight] = useState<string>('1080');
+
+  useEffect(() => {
+    // Initial theme check
+    if (document.documentElement.classList.contains('dark')) {
+      setIsDark(true);
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    if (root.classList.contains('dark')) {
+      root.classList.remove('dark');
+      setIsDark(false);
+    } else {
+      root.classList.add('dark');
+      setIsDark(true);
+    }
+  };
 
   const handlePlatformChange = (platformId: string) => {
     const platform = PLATFORMS.find(p => p.id === platformId);
@@ -198,6 +228,13 @@ export default function PublicationSizeMaker() {
     });
   };
 
+  const showInfoToast = (title: string) => {
+    toast({
+      title: title,
+      description: "This feature is for demonstration purposes in this prototype.",
+    });
+  };
+
   return (
     <div className="fixed inset-0 flex flex-col bg-slate-950 overflow-hidden text-slate-900">
       
@@ -225,8 +262,64 @@ export default function PublicationSizeMaker() {
           </div>
         </div>
 
-        {/* HUD Overlay - Export */}
-        <div className="absolute top-6 right-6">
+        {/* HUD Overlay - Controls (Top Right) */}
+        <div className="absolute top-6 right-6 flex flex-col items-end gap-3">
+          {/* Settings Popover */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="rounded-full h-12 w-12 bg-white/10 backdrop-blur-md border-white/10 text-white hover:bg-white/20 hover:text-white"
+              >
+                <Settings className="w-5 h-5" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-64 p-4 mr-4 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-bold">Studio Theme</span>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={toggleTheme}
+                    className="h-8 w-8 rounded-full"
+                  >
+                    {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                  </Button>
+                </div>
+                <Separator />
+                <div className="flex flex-col gap-2">
+                  <Button 
+                    variant="ghost" 
+                    className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400"
+                    onClick={() => showInfoToast("Privacy Policy")}
+                  >
+                    <Shield className="w-4 h-4" />
+                    Privacy Policy
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400"
+                    onClick={() => showInfoToast("Contact Us")}
+                  >
+                    <Mail className="w-4 h-4" />
+                    Contact Us
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400"
+                    onClick={() => showInfoToast("About the App")}
+                  >
+                    <InfoIcon className="w-4 h-4" />
+                    About the App
+                  </Button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          {/* Export Button */}
           <Button 
             onClick={() => setExportRequested(true)} 
             className="rounded-full h-12 px-6 shadow-2xl bg-white hover:bg-slate-100 text-slate-900 border-none font-bold gap-2"
@@ -430,23 +523,6 @@ export default function PublicationSizeMaker() {
                 </div>
               )}
 
-              {activeTab === 'settings' && (
-                <div className="flex items-center gap-8 text-[10px] font-bold text-slate-400">
-                  <div className="flex flex-col">
-                    <span className="uppercase tracking-widest opacity-50">Render Engine</span>
-                    <span className="text-green-500 font-black">v3.0.0 CURATED</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="uppercase tracking-widest opacity-50">Active Layers</span>
-                    <span className="text-slate-900 font-black">{colors.length} LAYERS</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="uppercase tracking-widest opacity-50">Color Scope</span>
-                    <span className="text-slate-900 font-black">PRIVATE LIBRARY</span>
-                  </div>
-                </div>
-              )}
-
             </div>
           </div>
         </div>
@@ -525,19 +601,9 @@ export default function PublicationSizeMaker() {
 
           <div className="flex items-center gap-4">
             <div className="hidden sm:flex flex-col text-right">
-              <span className="text-[10px] font-bold text-slate-900 leading-none">SIZEMAKER PRO</span>
+              <span className="text-[10px] font-bold text-slate-900 leading-none uppercase">Studio v3</span>
               <span className="text-[8px] font-medium text-slate-400 uppercase tracking-widest">Workspace</span>
             </div>
-            <button 
-              onClick={() => handleTabToggle('settings')}
-              className={cn(
-                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'settings' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
-              )}
-              title="Studio Settings"
-            >
-              <Settings className="w-5 h-5" />
-            </button>
           </div>
         </div>
       </div>
