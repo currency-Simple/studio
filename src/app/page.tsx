@@ -160,9 +160,8 @@ export default function PublicationSizeMaker() {
 
   useEffect(() => {
     // Initial theme check
-    if (document.documentElement.classList.contains('dark')) {
-      setIsDark(true);
-    }
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    setIsDark(isDarkMode);
   }, []);
 
   const toggleTheme = () => {
@@ -236,7 +235,7 @@ export default function PublicationSizeMaker() {
   };
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-slate-950 overflow-hidden text-slate-900">
+    <div className="fixed inset-0 flex flex-col bg-slate-950 overflow-hidden text-slate-900 transition-colors duration-500">
       
       {/* Main Preview Area */}
       <div className="flex-1 relative flex items-center justify-center p-4 md:p-12 z-0">
@@ -345,7 +344,7 @@ export default function PublicationSizeMaker() {
         
         {/* Horizontal Shelf - Expands Upwards */}
         <div className={cn(
-          "w-full bg-white/95 backdrop-blur-2xl border-t border-slate-200 transition-all duration-300 ease-in-out overflow-hidden flex flex-col",
+          "w-full bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-t border-slate-200 dark:border-slate-800 transition-all duration-300 ease-in-out overflow-hidden flex flex-col",
           activeTab ? "h-24 opacity-100" : "h-0 opacity-0"
         )}>
           <div className="flex-1 overflow-x-auto">
@@ -361,8 +360,8 @@ export default function PublicationSizeMaker() {
                           className={cn(
                             "w-12 h-12 rounded-xl flex items-center justify-center transition-all border p-2.5",
                             selectedPlatform.id === p.id 
-                              ? "bg-primary text-white border-primary shadow-lg scale-110" 
-                              : "bg-slate-50 text-slate-400 border-slate-100 hover:bg-slate-100"
+                              ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 shadow-lg scale-110" 
+                              : "bg-slate-50 text-slate-400 border-slate-100 dark:bg-slate-800 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700"
                           )}
                         >
                           <BrandLogo id={p.id} className="w-full h-full" />
@@ -371,7 +370,7 @@ export default function PublicationSizeMaker() {
                       </div>
                     );
                   })}
-                  <div className="w-px h-10 bg-slate-100 mx-2" />
+                  <div className="w-px h-10 bg-slate-100 dark:bg-slate-800 mx-2" />
                   <div className="flex items-center gap-2">
                     {selectedPlatform.sizes.map(s => (
                       <button
@@ -380,8 +379,8 @@ export default function PublicationSizeMaker() {
                         className={cn(
                           "px-3 py-1.5 rounded-full text-[10px] font-bold transition-all border whitespace-nowrap",
                           selectedSize.id === s.id
-                            ? "bg-slate-900 text-white border-slate-900"
-                            : "bg-white text-slate-500 border-slate-200 hover:border-primary"
+                            ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900"
+                            : "bg-white text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 hover:border-primary"
                         )}
                       >
                         {s.name}
@@ -393,7 +392,7 @@ export default function PublicationSizeMaker() {
 
               {activeTab === 'ratios' && (
                 <div className="flex items-center gap-3">
-                  <div className="px-2 py-1 bg-slate-100 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">
+                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">
                     Standard Aspect Ratios
                   </div>
                   {STANDARD_RATIOS.map((s) => (
@@ -403,8 +402,8 @@ export default function PublicationSizeMaker() {
                       className={cn(
                         "px-6 py-2 rounded-xl text-[12px] font-black transition-all border flex flex-col items-center justify-center min-w-[80px]",
                         selectedSize.id === s.id
-                          ? "bg-primary text-white border-primary shadow-lg scale-105"
-                          : "bg-white text-slate-600 border-slate-200 hover:border-primary"
+                          ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 shadow-lg scale-105"
+                          : "bg-white text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 hover:border-primary"
                       )}
                     >
                       <span>{s.name}</span>
@@ -416,7 +415,7 @@ export default function PublicationSizeMaker() {
 
               {activeTab === 'custom' && (
                 <div className="flex items-center gap-4">
-                  <div className="px-2 py-1 bg-slate-100 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest">
+                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest">
                     Custom Dimensions (PX)
                   </div>
                   <div className="flex items-center gap-2">
@@ -426,7 +425,7 @@ export default function PublicationSizeMaker() {
                         type="number" 
                         value={customWidth} 
                         onChange={(e) => setCustomWidth(e.target.value)}
-                        className="h-8 w-24 text-xs font-bold"
+                        className="h-8 w-24 text-xs font-bold dark:bg-slate-800"
                       />
                     </div>
                     <span className="text-slate-300 mt-4">×</span>
@@ -436,13 +435,13 @@ export default function PublicationSizeMaker() {
                         type="number" 
                         value={customHeight} 
                         onChange={(e) => setCustomHeight(e.target.value)}
-                        className="h-8 w-24 text-xs font-bold"
+                        className="h-8 w-24 text-xs font-bold dark:bg-slate-800"
                       />
                     </div>
                   </div>
                   <Button 
                     onClick={handleCreateCustomSize}
-                    className="h-10 px-6 rounded-xl font-bold bg-slate-900 text-white"
+                    className="h-10 px-6 rounded-xl font-bold bg-slate-900 text-white dark:bg-white dark:text-slate-900"
                   >
                     CREATE
                   </Button>
@@ -454,7 +453,7 @@ export default function PublicationSizeMaker() {
                    {colors.map((c, i) => (
                     <div key={i} className="relative group">
                       <div 
-                        className="w-10 h-10 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform"
+                        className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-800 shadow-md cursor-pointer hover:scale-110 transition-transform"
                         style={{ backgroundColor: c }}
                         title={c}
                       />
@@ -468,17 +467,17 @@ export default function PublicationSizeMaker() {
                   ))}
                   <button 
                     onClick={openLibraryForSelection}
-                    className="w-10 h-10 rounded-full border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-slate-50 group"
+                    className="w-10 h-10 rounded-full border-2 border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-slate-50 dark:bg-slate-800 group"
                     title="Add color from library"
                   >
                     <Plus className="w-4 h-4 group-hover:scale-125 transition-transform" />
                   </button>
-                  <div className="w-px h-10 bg-slate-100 mx-2" />
+                  <div className="w-px h-10 bg-slate-100 dark:bg-slate-800 mx-2" />
                   <Button 
                     variant="ghost" 
                     size="sm" 
                     onClick={() => setColors([...colors].sort(() => Math.random() - 0.5))} 
-                    className="text-[10px] font-bold text-primary gap-1.5"
+                    className="text-[10px] font-bold text-slate-900 dark:text-slate-100 gap-1.5"
                   >
                     <RefreshCw className="w-3 h-3" /> SHUFFLE
                   </Button>
@@ -487,14 +486,14 @@ export default function PublicationSizeMaker() {
 
               {activeTab === 'library' && (
                 <div className="flex items-center gap-2">
-                  <div className="px-2 py-1 bg-slate-100 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">
+                  <div className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">
                     Select to Add
                   </div>
                   {COLOR_LIBRARY.map((c, i) => (
                     <button
                       key={i}
                       onClick={() => addColor(c)}
-                      className="w-8 h-8 rounded-lg border border-white shadow-sm hover:scale-125 transition-transform active:scale-95"
+                      className="w-8 h-8 rounded-lg border border-white dark:border-slate-800 shadow-sm hover:scale-125 transition-transform active:scale-95"
                       style={{ backgroundColor: c }}
                     />
                   ))}
@@ -513,8 +512,8 @@ export default function PublicationSizeMaker() {
                       className={cn(
                         "px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border whitespace-nowrap",
                         style === s 
-                          ? "bg-primary text-white border-primary shadow-lg scale-105" 
-                          : "bg-slate-50 text-slate-500 border-slate-100 hover:border-primary/20"
+                          ? "bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 shadow-lg scale-105" 
+                          : "bg-slate-50 text-slate-500 border-slate-100 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 hover:border-primary/20"
                       )}
                     >
                       {s.replace('-', ' ')}
@@ -528,11 +527,11 @@ export default function PublicationSizeMaker() {
         </div>
 
         {/* The Dock Bar */}
-        <div className="w-full bg-white border-t border-slate-200 px-6 py-2 flex items-center justify-between shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)]">
+        <div className="w-full bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-6 py-2 flex items-center justify-between shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.1)] transition-colors duration-300">
           
           {/* Handle Line Trigger */}
           <div 
-            className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-1 bg-slate-200 rounded-full cursor-pointer hover:bg-primary/40 transition-colors"
+            className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-1 bg-slate-200 dark:bg-slate-700 rounded-full cursor-pointer hover:bg-primary/40 transition-colors"
             onClick={() => setActiveTab(activeTab ? null : 'platforms')}
           />
 
@@ -541,7 +540,7 @@ export default function PublicationSizeMaker() {
               onClick={() => handleTabToggle('platforms')}
               className={cn(
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'platforms' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
+                activeTab === 'platforms' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               )}
               title="Social Platforms"
             >
@@ -551,7 +550,7 @@ export default function PublicationSizeMaker() {
               onClick={() => handleTabToggle('ratios')}
               className={cn(
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'ratios' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
+                activeTab === 'ratios' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               )}
               title="Standard Aspect Ratios"
             >
@@ -561,7 +560,7 @@ export default function PublicationSizeMaker() {
               onClick={() => handleTabToggle('custom')}
               className={cn(
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'custom' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
+                activeTab === 'custom' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               )}
               title="Custom Dimensions"
             >
@@ -571,7 +570,7 @@ export default function PublicationSizeMaker() {
               onClick={() => handleTabToggle('palette')}
               className={cn(
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'palette' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
+                activeTab === 'palette' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               )}
               title="Active Palette"
             >
@@ -581,7 +580,7 @@ export default function PublicationSizeMaker() {
               onClick={() => handleTabToggle('library')}
               className={cn(
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'library' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
+                activeTab === 'library' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               )}
               title="Color Library"
             >
@@ -591,7 +590,7 @@ export default function PublicationSizeMaker() {
               onClick={() => handleTabToggle('styles')}
               className={cn(
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
-                activeTab === 'styles' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
+                activeTab === 'styles' ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
               )}
               title="Render Styles"
             >
@@ -601,7 +600,7 @@ export default function PublicationSizeMaker() {
 
           <div className="flex items-center gap-4">
             <div className="hidden sm:flex flex-col text-right">
-              <span className="text-[10px] font-bold text-slate-900 leading-none uppercase">Studio v3</span>
+              <span className="text-[10px] font-bold text-slate-900 dark:text-white leading-none uppercase">Studio v3</span>
               <span className="text-[8px] font-medium text-slate-400 uppercase tracking-widest">Workspace</span>
             </div>
           </div>
