@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -138,7 +139,7 @@ export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
   const [selectedSize, setSelectedSize] = useState<PlatformSize>(PLATFORMS[0].sizes[0]);
   const [colors, setColors] = useState<string[]>(['#0C2B4E', '#1A3D64', '#FFF8D4']);
-  const [style, setStyle] = useState<WallpaperStyle>('linear-gradient');
+  const [style, setStyle] = useState<WallpaperStyle>('grid');
   const [exportRequested, setExportRequested] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>(null);
   const [isDark, setIsDark] = useState(false);
@@ -218,70 +219,7 @@ export default function PublicationSizeMaker() {
   };
 
   const RENDER_STYLES: { id: WallpaperStyle; label: string }[] = [
-    { id: 'solid', label: 'Solid' },
-    { id: 'linear-gradient', label: 'Linear Gradient' },
-    { id: 'radial-gradient', label: 'Radial Gradient' },
-    { id: 'conic-gradient', label: 'Conic Gradient' },
-    { id: 'mesh-gradient', label: 'Mesh Gradient' },
-    { id: 'monochrome', label: 'Monochrome' },
-    { id: 'two-tone', label: 'Two-Tone' },
-    { id: 'tri-color', label: 'Tri-Color' },
-    { id: 'angular', label: 'Angular' },
-    { id: 'pixelated', label: 'Pixelated' },
-    { id: 'stripes', label: 'Stripes' },
-    { id: 'dots', label: 'Dots' },
-    { id: 'waves', label: 'Waves' },
-    { id: 'diagonal', label: 'Diagonal' },
-    { id: 'checkered', label: 'Checkered' },
-    { id: 'noise', label: 'Noise' },
-    { id: 'grainy', label: 'Grainy' },
-    { id: 'grid', label: 'Grid' },
-    { id: 'aurora', label: 'Aurora' },
-    { id: 'galaxy', label: 'Galaxy' },
-    { id: 'neon', label: 'Neon' },
-    { id: 'glassmorphism', label: 'Glass Morphism' },
-    { id: 'watercolor', label: 'Watercolor' },
-    { id: 'marble', label: 'Marble' },
-    { id: 'holographic', label: 'Holographic' },
-    { id: 'glitch', label: 'Glitch' },
-    { id: 'sunrise', label: 'Sunrise' },
-    { id: 'sunset', label: 'Sunset' },
-    { id: 'ocean', label: 'Ocean' },
-    { id: 'sky', label: 'Sky' },
-    { id: 'forest', label: 'Forest' },
-    { id: 'desert', label: 'Desert' },
-    { id: 'cosmic', label: 'Cosmic' },
-    { id: 'shimmering', label: 'Shimmering' },
-    { id: 'liquid', label: 'Liquid' },
-    { id: 'smoke', label: 'Smoke' },
-    { id: 'fire', label: 'Fire' },
-    { id: 'metallic', label: 'Metallic' },
-    { id: 'iridescent', label: 'Iridescent' },
-    { id: 'chrome', label: 'Chrome' },
-    { id: 'matte', label: 'Matte' },
-    { id: 'glossy', label: 'Glossy' },
-    { id: 'pearl', label: 'Pearl' },
-    { id: 'rainbow', label: 'Rainbow' },
-    { id: 'spectrum', label: 'Spectrum' },
-    { id: 'prism', label: 'Prism' },
-    { id: 'geometric', label: 'Geometric' },
-    { id: 'polka-dot', label: 'Polka Dot' },
-    { id: 'pinstripe', label: 'Pinstripe' },
-    { id: 'chevron', label: 'Chevron' },
-    { id: 'herringbone', label: 'Herringbone' },
-    { id: 'camouflage', label: 'Camouflage' },
-    { id: 'tie-dye', label: 'Tie-Dye' },
-    { id: 'splatter', label: 'Splatter' },
-    { id: 'grunge', label: 'Grunge' },
-    { id: 'rustic', label: 'Rustic' },
-    { id: 'wood', label: 'Wood' },
-    { id: 'stone', label: 'Stone' },
-    { id: 'metal', label: 'Metal' },
-    { id: 'lava', label: 'Lava' },
-    { id: 'ice', label: 'Ice' },
-    { id: 'jungle', label: 'Jungle' },
-    { id: 'tropical', label: 'Tropical' },
-    { id: 'night-sky', label: 'Night Sky' }
+    { id: 'grid', label: 'Grid' }
   ];
 
   return (
