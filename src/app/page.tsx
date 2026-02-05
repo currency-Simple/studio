@@ -13,10 +13,13 @@ import {
   Paintbrush,
   Grid3X3,
   Ruler,
+  Maximize,
+  Smartphone,
 } from 'lucide-react';
 import { PLATFORMS, STANDARD_RATIOS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 // Official Brand Logos as SVGs
@@ -129,7 +132,7 @@ export type RenderStyle =
   | 'grid'
   | 'waves';
 
-type ActiveTab = 'platforms' | 'ratios' | 'palette' | 'library' | 'styles' | 'settings' | null;
+type ActiveTab = 'platforms' | 'ratios' | 'custom' | 'palette' | 'library' | 'styles' | 'settings' | null;
 
 export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
@@ -138,6 +141,10 @@ export default function PublicationSizeMaker() {
   const [style, setStyle] = useState<RenderStyle>('linear-gradient');
   const [exportRequested, setExportRequested] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>(null);
+
+  // Custom size state
+  const [customWidth, setCustomWidth] = useState<string>('1080');
+  const [customHeight, setCustomHeight] = useState<string>('1080');
 
   const handlePlatformChange = (platformId: string) => {
     const platform = PLATFORMS.find(p => p.id === platformId);
@@ -175,6 +182,20 @@ export default function PublicationSizeMaker() {
 
   const openLibraryForSelection = () => {
     setActiveTab('library');
+  };
+
+  const handleCreateCustomSize = () => {
+    const w = parseInt(customWidth);
+    const h = parseInt(customHeight);
+    if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) return;
+
+    setSelectedSize({
+      id: `custom-${w}x${h}`,
+      name: 'Custom Size',
+      width: w,
+      height: h,
+      aspectRatio: `${w}:${h}`
+    });
   };
 
   return (
@@ -300,6 +321,41 @@ export default function PublicationSizeMaker() {
                 </div>
               )}
 
+              {activeTab === 'custom' && (
+                <div className="flex items-center gap-4">
+                  <div className="px-2 py-1 bg-slate-100 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest">
+                    Custom Dimensions (PX)
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[8px] font-bold text-slate-400 uppercase pl-1">Width</span>
+                      <Input 
+                        type="number" 
+                        value={customWidth} 
+                        onChange={(e) => setCustomWidth(e.target.value)}
+                        className="h-8 w-24 text-xs font-bold"
+                      />
+                    </div>
+                    <span className="text-slate-300 mt-4">×</span>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[8px] font-bold text-slate-400 uppercase pl-1">Height</span>
+                      <Input 
+                        type="number" 
+                        value={customHeight} 
+                        onChange={(e) => setCustomHeight(e.target.value)}
+                        className="h-8 w-24 text-xs font-bold"
+                      />
+                    </div>
+                  </div>
+                  <Button 
+                    onClick={handleCreateCustomSize}
+                    className="h-10 px-6 rounded-xl font-bold bg-slate-900 text-white"
+                  >
+                    CREATE
+                  </Button>
+                </div>
+              )}
+
               {activeTab === 'palette' && (
                 <div className="flex items-center gap-3">
                    {colors.map((c, i) => (
@@ -413,7 +469,7 @@ export default function PublicationSizeMaker() {
               )}
               title="Social Platforms"
             >
-              <Maximize2 className="w-5 h-5" />
+              <Smartphone className="w-5 h-5" />
             </button>
             <button 
               onClick={() => handleTabToggle('ratios')}
@@ -424,6 +480,16 @@ export default function PublicationSizeMaker() {
               title="Standard Aspect Ratios"
             >
               <Ruler className="w-5 h-5" />
+            </button>
+            <button 
+              onClick={() => handleTabToggle('custom')}
+              className={cn(
+                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
+                activeTab === 'custom' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
+              )}
+              title="Custom Dimensions"
+            >
+              <Maximize className="w-5 h-5" />
             </button>
             <button 
               onClick={() => handleTabToggle('palette')}
