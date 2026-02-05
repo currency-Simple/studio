@@ -34,6 +34,7 @@ import {
   Paintbrush,
   Grid3X3,
   Check,
+  GripVertical,
 } from 'lucide-react';
 import { PLATFORMS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
@@ -69,13 +70,13 @@ const ICON_MAP: Record<string, any> = {
 };
 
 const COLOR_LIBRARY: Record<string, string[]> = {
-  'Corporate & Deep': ['#0C2B4E', '#1A3D64', '#1D546C', '#313647', '#435663', '#30364F', '#111F35', '#233D4D', '#215E61', '#1C4D8D', '#0F2854', '#001F3D', '#16476A', '#132440', '#000080'],
-  'Sunset & Warm': ['#FFF8D4', '#FFE1AF', '#E2B59A', '#FFC69D', '#FFE6D4', '#FFE797', '#FCB53B', '#FBA518', '#F9CB43', '#FF714B', '#FA8112', '#F6CE71', '#CC561E', '#FF6500', '#FE7F2D', '#FAEB92', '#FA891A', '#DE802B', '#FEB05D', '#FFA240', '#FFD41D'],
-  'Nature & Earth': ['#A3B087', '#C9B59C', '#D9CFC7', '#703B3B', '#A18D6D', '#E1D0B3', '#957C62', '#84994F', '#A89C29', '#AEB877', '#D8E983', '#A5C89E', '#9BC264', '#656D3F', '#84934A', '#CDB885', '#EFE1B5', '#5C6F2B', '#B8DB80', '#547792', '#5A7863'],
-  'Soft & Pastel': ['#F4F4F4', '#D6F4ED', '#87BAC3', '#EFE9E3', '#F9F8F6', '#9BB4C0', '#ECF4E8', '#CBF3BB', '#ABE7B2', '#93BFC7', '#F3F2EC', '#FDCFFA', '#FCF9EA', '#BADFDB', '#F0F0DB', '#E1D9BC', '#FFFBB1', '#FFFDCE', '#F5E7C6', '#FAF3E1', '#EDEDCE', '#F5FBE6', '#FBEF76', '#F0FFDF', '#A8DF8E', '#F1E6C9', '#ABDADC', '#F0F8A4', '#DAD887', '#BDE8F5', '#EBF4DD', '#F6F3C2'],
-  'Vibrant & Pop': ['#CD2C58', '#E06B80', '#A72703', '#E52020', '#C71E64', '#FF0066', '#E62727', '#FFA4A4', '#FFBDBD', '#F7A8C4', '#F37199', '#E53888', '#AC1754', '#FFDFEF', '#EABDE6', '#D69ADE', '#AA60C8', '#F075AE', '#E4FF30', '#008BFF', '#5B23FF', '#8A244B', '#D02752', '#F63049', '#F375C2', '#B153D7', '#4D2FB2', '#0E21A0', '#5DD3B6', '#FF5FCF', '#9929EA', '#FEC288', '#FD8A6B', '#FA5C5C', '#FFAAB8', '#FFD8DF', '#6E026F', '#FF7DB0', '#FF0087', '#B0FFFA', '#00F7FF', '#4300FF', '#00FFDE', '#FF2DD1', '#FDFFB8', '#63C8FF', '#4DFFBE'],
-  'Mystic & Deep': ['#53629E', '#473472', '#B77466', '#4D2D8C', '#6A0066', '#934790', '#E8D4B7', '#4E56C0', '#9B5DE0', '#D78FEE', '#7B542F', '#B6771D', '#FF9D00', '#FFCF71', '#492828', '#362F4F', '#629FAD', '#296374', '#0C2C55', '#6E5034', '#574964', '#36656B'],
-  'Monochrome': ['#222222', '#ECECEC', '#F2F2F2', '#DCDCDC', '#000000', '#C8AAAA', '#9F8383', '#EEEEEE', '#F5F2F2', '#2B2A2A', '#D8C9A7'],
+  'Deep Ocean': ['#0C2B4E', '#1A3D64', '#1D546C', '#30364F', '#111F35', '#233D4D', '#215E61', '#1C4D8D', '#0F2854', '#001F3D'],
+  'Sunset Glow': ['#FFF8D4', '#FFE1AF', '#E2B59A', '#FFC69D', '#FFE6D4', '#FFE797', '#FCB53B', '#FBA518', '#F9CB43', '#FF714B'],
+  'Nature Earth': ['#A3B087', '#C9B59C', '#D9CFC7', '#703B3B', '#A18D6D', '#E1D0B3', '#957C62', '#84994F', '#A89C29', '#AEB877'],
+  'Soft Pastels': ['#F4F4F4', '#D6F4ED', '#87BAC3', '#EFE9E3', '#F9F8F6', '#9BB4C0', '#ECF4E8', '#CBF3BB', '#ABE7B2', '#93BFC7'],
+  'Vibrant Pop': ['#CD2C58', '#E06B80', '#A72703', '#E52020', '#C71E64', '#FF0066', '#E62727', '#FFA4A4', '#FFBDBD', '#F7A8C4'],
+  'Mystic Deep': ['#53629E', '#473472', '#B77466', '#4D2D8C', '#6A0066', '#934790', '#E8D4B7', '#4E56C0', '#9B5DE0', '#D78FEE'],
+  'Modern Grey': ['#222222', '#ECECEC', '#F2F2F2', '#DCDCDC', '#000000', '#C8AAAA', '#9F8383', '#EEEEEE', '#F5F2F2', '#2B2A2A'],
 };
 
 const PRESET_PALETTES = [
@@ -110,6 +111,8 @@ export default function PublicationSizeMaker() {
   const [colors, setColors] = useState<string[]>(PRESET_PALETTES[0]);
   const [style, setStyle] = useState<RenderStyle>('linear-gradient');
   const [exportRequested, setExportRequested] = useState(false);
+  const [draggedColorIndex, setDraggedColorIndex] = useState<number | null>(null);
+  
   const colorInputRef = useRef<HTMLInputElement>(null);
 
   const handlePlatformChange = (platformId: string) => {
@@ -148,6 +151,41 @@ export default function PublicationSizeMaker() {
       const newColors = [...colors];
       newColors.splice(index, 1);
       setColors(newColors);
+    }
+  };
+
+  // Drag and Drop Handlers for Palette Reordering
+  const handleDragStart = (e: React.DragEvent, index: number) => {
+    setDraggedColorIndex(index);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedColorIndex === null || draggedColorIndex === index) return;
+    
+    const newColors = [...colors];
+    const item = newColors.splice(draggedColorIndex, 1)[0];
+    newColors.splice(index, 0, item);
+    setColors(newColors);
+    setDraggedColorIndex(index);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedColorIndex(null);
+  };
+
+  // Drag from Library handler
+  const handleLibraryDragStart = (e: React.DragEvent, color: string) => {
+    e.dataTransfer.setData('text/plain', color);
+    e.dataTransfer.effectAllowed = 'copy';
+  };
+
+  const handleDropToPalette = (e: React.DragEvent) => {
+    e.preventDefault();
+    const color = e.dataTransfer.getData('text/plain');
+    if (color && color.startsWith('#')) {
+      addColor(color);
     }
   };
 
@@ -269,45 +307,68 @@ export default function PublicationSizeMaker() {
               <Palette className="w-5 h-5" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent side="top" className="w-72 p-4 rounded-2xl border-none shadow-2xl mb-2">
+          <PopoverContent 
+            side="top" 
+            className="w-72 p-4 rounded-2xl border-none shadow-2xl mb-2"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={handleDropToPalette}
+          >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-primary font-bold text-[10px] uppercase tracking-widest">
                   <Palette className="w-3 h-3" /> Active Palette
                 </div>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" onClick={() => colorInputRef.current?.click()} className="h-6 w-6 text-primary rounded-full">
+                  <Button variant="ghost" size="icon" onClick={() => colorInputRef.current?.click()} className="h-6 w-6 text-primary rounded-full" title="Pick Custom">
                     <Pipette className="w-3 h-3" />
                   </Button>
-                  <Button variant="ghost" size="icon" onClick={shuffleColors} className="h-6 w-6 text-primary rounded-full">
+                  <Button variant="ghost" size="icon" onClick={shuffleColors} className="h-6 w-6 text-primary rounded-full" title="Shuffle Palette">
                     <RefreshCw className="w-3 h-3" />
                   </Button>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl min-h-[60px] items-center">
+              <div className="space-y-1.5 p-3 bg-slate-50 rounded-xl min-h-[60px]">
                 {colors.map((color, idx) => (
-                  <div key={idx} className="group relative">
+                  <div 
+                    key={idx} 
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, idx)}
+                    onDragOver={(e) => handleDragOver(e, idx)}
+                    onDragEnd={handleDragEnd}
+                    className={cn(
+                      "group relative flex items-center gap-2 p-1.5 rounded-lg bg-white border border-slate-200 cursor-grab active:cursor-grabbing transition-all",
+                      draggedColorIndex === idx && "opacity-50 scale-95 border-primary shadow-inner"
+                    )}
+                  >
+                    <div className="text-slate-300">
+                      <GripVertical className="w-3 h-3" />
+                    </div>
                     <div 
-                      className="w-7 h-7 rounded-full border-2 border-white shadow-md cursor-pointer hover:scale-110 transition-transform" 
+                      className="w-5 h-5 rounded-full border border-black/5 shadow-sm" 
                       style={{ backgroundColor: color }}
                     />
+                    <span className="text-[9px] font-mono font-bold text-slate-500 uppercase">{color}</span>
                     <button 
                       onClick={() => removeColor(idx)}
-                      className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="ml-auto bg-slate-50 hover:bg-destructive hover:text-white text-slate-400 rounded-md p-1 transition-colors"
                     >
-                      <Trash2 className="w-2 h-2" />
+                      <Trash2 className="w-2.5 h-2.5" />
                     </button>
                   </div>
                 ))}
+                {colors.length === 0 && (
+                  <p className="text-[10px] text-slate-400 text-center py-4 font-medium italic">Drag colors here from library</p>
+                )}
                 {colors.length < 10 && (
                   <button 
                     onClick={() => colorInputRef.current?.click()}
-                    className="w-7 h-7 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-white"
+                    className="w-full h-8 mt-2 rounded-lg border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-white text-[10px] font-bold"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-3 h-3 mr-1" /> Add Layer
                   </button>
                 )}
               </div>
+              <p className="text-[9px] text-slate-400 text-center italic">Drag handles to reorder layers</p>
             </div>
           </PopoverContent>
         </Popover>
@@ -332,9 +393,12 @@ export default function PublicationSizeMaker() {
                       {groupColors.map((color, i) => (
                         <button
                           key={i}
+                          draggable
+                          onDragStart={(e) => handleLibraryDragStart(e, color)}
                           onClick={() => addColor(color)}
-                          className="aspect-square rounded-md border border-black/5 hover:scale-110 transition-transform shadow-sm"
+                          className="aspect-square rounded-md border border-black/5 hover:scale-110 transition-transform shadow-sm cursor-grab active:cursor-grabbing"
                           style={{ backgroundColor: color }}
+                          title={`Add ${color}`}
                         />
                       ))}
                     </div>
@@ -342,6 +406,9 @@ export default function PublicationSizeMaker() {
                 ))}
               </div>
             </ScrollArea>
+            <div className="p-3 bg-slate-50 border-t border-slate-100">
+              <p className="text-[9px] text-slate-400 text-center italic">Drag any color to your Active Palette</p>
+            </div>
           </PopoverContent>
         </Popover>
 
@@ -421,7 +488,7 @@ export default function PublicationSizeMaker() {
                   </div>
                 </div>
                 <p className="text-[9px] text-slate-300 text-center font-medium leading-relaxed px-2">
-                  Version 2.6.0 (Build 1032)<br/>
+                  Version 2.7.0 (Build 1054)<br/>
                   Powered by SizeMaker Studio Engine
                 </p>
               </div>
@@ -433,7 +500,7 @@ export default function PublicationSizeMaker() {
 
       <footer className="absolute bottom-4 left-6 z-10 hidden lg:block">
         <p className="text-[9px] text-white/30 font-black uppercase tracking-[0.2em]">
-          &copy; {new Date().getFullYear()} SIZEMAKER STUDIO // CLOUD RENDER v2.6
+          &copy; {new Date().getFullYear()} SIZEMAKER STUDIO // CLOUD RENDER v2.7
         </p>
       </footer>
     </div>
