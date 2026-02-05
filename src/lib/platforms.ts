@@ -56,24 +56,6 @@ export const PLATFORMS: Platform[] = [
     ],
   },
   {
-    id: 'qq',
-    name: 'Tencent QQ',
-    icon: 'MessagesSquare',
-    sizes: [
-      { id: 'qq-profile', name: 'Profile Picture', width: 200, height: 200, aspectRatio: '1:1' },
-      { id: 'qq-album', name: 'Album Photo', width: 640, height: 640, aspectRatio: '1:1' },
-    ],
-  },
-  {
-    id: 'wechat',
-    name: 'WeChat',
-    icon: 'MessageSquare',
-    sizes: [
-      { id: 'wc-profile', name: 'Profile Picture', width: 640, height: 640, aspectRatio: '1:1' },
-      { id: 'wc-timeline', name: 'Moment (Timeline) Image', width: 1080, height: 1260, aspectRatio: '6:7' },
-    ],
-  },
-  {
     id: 'snapchat',
     name: 'Snapchat',
     icon: 'Ghost',
@@ -128,24 +110,6 @@ export const PLATFORMS: Platform[] = [
     ],
   },
   {
-    id: 'weibo',
-    name: 'Sina Weibo',
-    icon: 'Globe',
-    sizes: [
-      { id: 'wb-profile', name: 'Profile Picture', width: 200, height: 200, aspectRatio: '1:1' },
-      { id: 'wb-cover', name: 'Cover Photo', width: 920, height: 300, aspectRatio: '3.07:1' },
-    ],
-  },
-  {
-    id: 'kwai',
-    name: 'Kwai',
-    icon: 'PlayCircle',
-    sizes: [
-      { id: 'kw-profile', name: 'Profile Picture', width: 1080, height: 1080, aspectRatio: '1:1' },
-      { id: 'kw-video', name: 'Video Content', width: 1080, height: 1920, aspectRatio: '9:16' },
-    ],
-  },
-  {
     id: 'discord',
     name: 'Discord',
     icon: 'Gamepad2',
@@ -161,34 +125,6 @@ export const PLATFORMS: Platform[] = [
     sizes: [
       { id: 'th-profile', name: 'Profile Picture', width: 500, height: 500, aspectRatio: '1:1' },
       { id: 'th-post', name: 'Post Image', width: 1080, height: 1350, aspectRatio: '4:5' },
-    ],
-  },
-  {
-    id: 'bluesky',
-    name: 'Bluesky',
-    icon: 'Cloud',
-    sizes: [
-      { id: 'bs-profile', name: 'Profile Picture', width: 1000, height: 1000, aspectRatio: '1:1' },
-      { id: 'bs-banner', name: 'Banner', width: 1500, height: 500, aspectRatio: '3:1' },
-    ],
-  },
-  {
-    id: 'mastodon',
-    name: 'Mastodon',
-    icon: 'Hash',
-    sizes: [
-      { id: 'md-profile', name: 'Profile Picture', width: 400, height: 400, aspectRatio: '1:1' },
-      { id: 'md-header', name: 'Header Image', width: 1500, height: 500, aspectRatio: '3:1' },
-    ],
-  },
-  {
-    id: 'vimeo',
-    name: 'Vimeo',
-    icon: 'Vimeo',
-    sizes: [
-      { id: 'vm-profile', name: 'Profile Picture', width: 250, height: 250, aspectRatio: '1:1' },
-      { id: 'vm-thumbnail', name: 'Channel Thumbnail', width: 640, height: 360, aspectRatio: '16:9' },
-      { id: 'vm-video', name: 'Video Thumbnail', width: 1920, height: 1080, aspectRatio: '16:9' },
     ],
   },
   {

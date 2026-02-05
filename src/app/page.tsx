@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -56,7 +55,6 @@ const ICON_MAP: Record<string, any> = {
   AtSign,
   Cloud,
   Hash,
-  Vimeo: Video,
   Twitch: Video,
   Youtube: Video,
 };
