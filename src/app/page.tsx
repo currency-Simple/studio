@@ -263,7 +263,7 @@ export default function PublicationSizeMaker() {
         </div>
 
         {/* HUD Overlay - Controls (Top Right) */}
-        <div className="absolute top-6 right-6 flex flex-col items-end gap-3">
+        <div className="absolute top-6 right-6 flex items-center gap-3">
           {/* Settings Popover */}
           <Popover>
             <PopoverTrigger asChild>
