@@ -102,8 +102,6 @@ export default function PublicationSizeMaker() {
   const [style, setStyle] = useState<RenderStyle>('linear-gradient');
   const [exportRequested, setExportRequested] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>(null);
-  
-  const colorInputRef = useRef<HTMLInputElement>(null);
 
   const handlePlatformChange = (platformId: string) => {
     const platform = PLATFORMS.find(p => p.id === platformId);
@@ -127,6 +125,11 @@ export default function PublicationSizeMaker() {
     }
   };
 
+  const addRandomFromLibrary = () => {
+    const randomColor = COLOR_LIBRARY[Math.floor(Math.random() * COLOR_LIBRARY.length)];
+    addColor(randomColor);
+  };
+
   const removeColor = (index: number) => {
     if (colors.length > 1) {
       const newColors = [...colors];
@@ -141,13 +144,7 @@ export default function PublicationSizeMaker() {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-slate-950 overflow-hidden text-slate-900">
-      <input 
-        type="color" 
-        ref={colorInputRef} 
-        className="sr-only" 
-        onChange={(e) => addColor(e.target.value)}
-      />
-
+      
       {/* Main Preview Area */}
       <div className="flex-1 relative flex items-center justify-center p-4 md:p-12 z-0">
         <div className="w-full h-full flex items-center justify-center pointer-events-none">
@@ -264,7 +261,7 @@ export default function PublicationSizeMaker() {
                     </div>
                   ))}
                   <button 
-                    onClick={() => colorInputRef.current?.click()}
+                    onClick={addRandomFromLibrary}
                     className="w-10 h-10 rounded-full border-2 border-dashed border-slate-200 flex items-center justify-center text-slate-400 hover:border-primary hover:text-primary transition-all bg-slate-50"
                   >
                     <Plus className="w-4 h-4" />
