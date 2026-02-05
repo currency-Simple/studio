@@ -12,8 +12,9 @@ import {
   Maximize2,
   Paintbrush,
   Grid3X3,
+  Ruler,
 } from 'lucide-react';
-import { PLATFORMS, PlatformSize } from '@/lib/platforms';
+import { PLATFORMS, STANDARD_RATIOS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -128,7 +129,7 @@ export type RenderStyle =
   | 'grid'
   | 'waves';
 
-type ActiveTab = 'platforms' | 'palette' | 'library' | 'styles' | 'settings' | null;
+type ActiveTab = 'platforms' | 'ratios' | 'palette' | 'library' | 'styles' | 'settings' | null;
 
 export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
@@ -276,6 +277,29 @@ export default function PublicationSizeMaker() {
                 </div>
               )}
 
+              {activeTab === 'ratios' && (
+                <div className="flex items-center gap-3">
+                  <div className="px-2 py-1 bg-slate-100 rounded-md text-[8px] font-black text-slate-400 uppercase tracking-widest mr-2">
+                    Standard Aspect Ratios
+                  </div>
+                  {STANDARD_RATIOS.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => setSelectedSize(s)}
+                      className={cn(
+                        "px-6 py-2 rounded-xl text-[12px] font-black transition-all border flex flex-col items-center justify-center min-w-[80px]",
+                        selectedSize.id === s.id
+                          ? "bg-primary text-white border-primary shadow-lg scale-105"
+                          : "bg-white text-slate-600 border-slate-200 hover:border-primary"
+                      )}
+                    >
+                      <span>{s.name}</span>
+                      <span className="text-[8px] opacity-60 font-medium">{s.width}x{s.height}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {activeTab === 'palette' && (
                 <div className="flex items-center gap-3">
                    {colors.map((c, i) => (
@@ -387,8 +411,19 @@ export default function PublicationSizeMaker() {
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
                 activeTab === 'platforms' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
               )}
+              title="Social Platforms"
             >
               <Maximize2 className="w-5 h-5" />
+            </button>
+            <button 
+              onClick={() => handleTabToggle('ratios')}
+              className={cn(
+                "w-10 h-10 rounded-full flex items-center justify-center transition-all",
+                activeTab === 'ratios' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
+              )}
+              title="Standard Aspect Ratios"
+            >
+              <Ruler className="w-5 h-5" />
             </button>
             <button 
               onClick={() => handleTabToggle('palette')}
@@ -396,6 +431,7 @@ export default function PublicationSizeMaker() {
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
                 activeTab === 'palette' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
               )}
+              title="Active Palette"
             >
               <Palette className="w-5 h-5" />
             </button>
@@ -405,6 +441,7 @@ export default function PublicationSizeMaker() {
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
                 activeTab === 'library' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
               )}
+              title="Color Library"
             >
               <Grid3X3 className="w-5 h-5" />
             </button>
@@ -414,6 +451,7 @@ export default function PublicationSizeMaker() {
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
                 activeTab === 'styles' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
               )}
+              title="Render Styles"
             >
               <Paintbrush className="w-5 h-5" />
             </button>
@@ -430,6 +468,7 @@ export default function PublicationSizeMaker() {
                 "w-10 h-10 rounded-full flex items-center justify-center transition-all",
                 activeTab === 'settings' ? "bg-slate-900 text-white" : "text-slate-400 hover:bg-slate-50"
               )}
+              title="Studio Settings"
             >
               <Settings className="w-5 h-5" />
             </button>

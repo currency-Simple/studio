@@ -14,6 +14,17 @@ export type Platform = {
   sizes: PlatformSize[];
 };
 
+export const STANDARD_RATIOS: PlatformSize[] = [
+  { id: 'ratio-2-3', name: '2:3', width: 1000, height: 1500, aspectRatio: '2:3' },
+  { id: 'ratio-3-5', name: '3:5', width: 900, height: 1500, aspectRatio: '3:5' },
+  { id: 'ratio-4-5', name: '4:5', width: 1080, height: 1350, aspectRatio: '4:5' },
+  { id: 'ratio-5-7', name: '5:7', width: 1000, height: 1400, aspectRatio: '5:7' },
+  { id: 'ratio-1-1', name: '1:1', width: 1080, height: 1080, aspectRatio: '1:1' },
+  { id: 'ratio-9-16', name: '9:16', width: 1080, height: 1920, aspectRatio: '9:16' },
+  { id: 'ratio-3-4', name: '3:4', width: 1200, height: 1600, aspectRatio: '3:4' },
+  { id: 'ratio-3-2', name: '3:2', width: 1500, height: 1000, aspectRatio: '3:2' },
+];
+
 export const PLATFORMS: Platform[] = [
   {
     id: 'facebook',
