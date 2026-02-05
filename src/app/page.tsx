@@ -31,6 +31,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/hooks/use-toast";
 
@@ -63,13 +70,13 @@ const BrandLogo = ({ id, className }: { id: string; className?: string }) => {
     case 'snapchat':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-          <path d="M12 0c-1.1 0-2.2.2-3.2.7-1 .5-1.9 1.1-2.7 2-.8.8-1.4 1.8-1.9 2.8-.4 1-.7 2.2-.7 3.3v4.2c-.4.1-.8.2-1.1.4-.3.2-.6.5-.8.8-.2.3-.3.7-.3 1.1s.1.8.3 1.1c.2.3.5.5.8.7.3.2.7.3 1.1.4-.1.4-.2.9-.2 1.3 0 .5.1.9.3 1.3.2.4.5.7.8.9.4.2.8.3 1.3.3.1.2.2.5.4.7.2.2.5.4.8.5.3.1.7.2 1.1.2s.8-.1 1.1-.2c.3-.1.6-.3.8-.5.2-.2.3-.5.4-.7.4-.1.8-.2 1.2-.3s.8-.2 1.1-.4c.3-.2.6-.5.8-.8.2-.3.3-.7.3-1.1s-.1-.8-.3-1.1c-.2-.3-.5-.5-.8-.7-.3-.2-.7-.3-1.1-.4v-5.4c0-1.1-.2-2.3-.7-3.3-.4-1-1.1-2-1.9-2.8-.8-.8-1.7-1.5-2.7-2-.9-.5-2-.7-3.2-.7z" />
+          <path d="M12 24c-.065 0-.131-.002-.197-.006-2.146-.118-4.04-1.201-5.203-2.973-.254-.388-.588-.696-.98-.902l-.57-.3c-.22-.116-.36-.341-.36-.587 0-.214.102-.416.275-.544 1.444-1.071 2.3-2.736 2.3-4.444v-.93c-.482-.361-.837-.847-1.011-1.396-.134-.424-.038-.887.262-1.229.3-.341.745-.515 1.201-.47.164.015.333.023.502.023.824 0 1.604-.193 2.31-.56-.37-.866-.566-1.815-.566-2.822 0-3.5 2.71-6.36 6.04-6.36 3.328 0 6.039 2.861 6.039 6.36 0 1.008-.196 1.957-.566 2.823.705.366 1.485.559 2.309.559.17 0 .338-.008.502-.023.456-.045.901.129 1.201.47.3.342.396.805.262 1.229-.174.55-.529 1.035-1.011 1.396v.93c0 1.708.856 3.373 2.3 4.444.173.128.275.33.275.544 0 .246-.14.471-.36.587l-.57.3c-.392.206-.726.514-.98.902-1.163 1.772-3.057 2.855-5.203 2.973-.066.004-.132.006-.197.006z" />
         </svg>
       );
     case 'threads':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-          <path d="M16.1 11.8c-.4-.1-.8-.2-1.3-.2-.6 0-1.2.1-1.7.3s-.9.5-1.3.9c-.3.4-.6.8-.7 1.3s-.2 1-.2 1.6c0 .6.1 1.1.2 1.6s.4.9.7 1.3.7.7 1.2.9 1.1.3 1.7.3c.7 0 1.4-.2 2.1-.6s1.2-1 1.6-1.8c.4-.8.6-1.7.6-2.8 0-1.1-.2-2.1-.6-3s-.9-1.6-1.5-2.3-1.4-1.2-2.3-1.5-1.9-.5-3-.5c-1.1 0-2.2.2-3.1.5s-1.8.9-2.5 1.6-1.3 1.6-1.7 2.6-.6 2.1-.6 3.4c0 1.3.2 2.4.6 3.4s1 1.9 1.8 2.6 1.7 1.2 2.8 1.5 2.3.5 3.5.5c.8 0 1.6-.1 2.3-.2s1.4-.3 2-.6v2.3c-.6.2-1.3.4-2 .5s-1.5.2-2.3.2c-1.5 0-2.9-.2-4.2-.7s-2.5-1.2-3.4-2.1c-1-.9-1.7-2.1-2.2-3.4-.5-1.3-.8-2.8-.8-4.5 0-1.7.3-3.2.8-4.5.5-1.3 1.3-2.5 2.2-3.4.9-.9 2.1-1.6 3.4-2.1 1.3-.5 2.8-.8 4.4-.8 1.4 0 2.7.2 3.9.7s2.2 1.1 3 2 1.4 1.8 1.9 2.9c.4 1.1.7 2.3.7 3.5 0 1.5-.3 2.8-.9 4-.6 1.2-1.4 2.1-2.5 2.8s-2.3 1-3.6 1c-.9 0-1.7-.2-2.4-.6s-1.2-1-1.6-1.7-.6-1.5-.6-2.5c0-1 .2-1.9.6-2.6s1-1.3 1.7-1.7c.7-.4 1.6-.6 2.6-.6.6 0 1.1.1 1.6.2.5.1.9.3 1.3.5v-1.7h.2c0 .4.1.8.1 1.3z" />
+          <path d="M16.039 12.188c-.587 0-1.056.469-1.056 1.056 0 .587.469 1.056 1.056 1.056.588 0 1.056-.469 1.056-1.056 0-.587-.468-1.056-1.056-1.056zm-4.039 0c-.587 0-1.056.469-1.056 1.056 0 .587.469 1.056 1.056 1.056.587 0 1.056-.469 1.056-1.056 0-.587-.469-1.056-1.056-1.056zm-10.563-1.057c0 5.834 4.729 10.563 10.563 10.563 5.834 0 10.563-4.729 10.563-10.563s-4.729-10.563-10.563-10.563-10.563 4.729-10.563 10.563zm18.337 0c0 4.294-3.481 7.775-7.774 7.775s-7.774-3.481-7.774-7.775 3.481-7.774 7.774-7.774 7.774 3.48 7.774 7.774z" />
         </svg>
       );
     case 'twitter':
@@ -143,6 +150,7 @@ export default function PublicationSizeMaker() {
   const [exportRequested, setExportRequested] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>(null);
   const [isDark, setIsDark] = useState(false);
+  const [isAboutOpen, setIsAboutOpen] = useState(false);
 
   const [customWidth, setCustomWidth] = useState<string>('1080');
   const [customHeight, setCustomHeight] = useState<string>('1080');
@@ -276,7 +284,7 @@ export default function PublicationSizeMaker() {
                 <div className="flex flex-col gap-2">
                   <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => showInfoToast("Privacy Policy")}><Shield className="w-4 h-4" />Privacy Policy</Button>
                   <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => showInfoToast("Contact Us")}><Mail className="w-4 h-4" />Contact Us</Button>
-                  <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => showInfoToast("About the App")}><InfoIcon className="w-4 h-4" />About the App</Button>
+                  <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => setIsAboutOpen(true)}><InfoIcon className="w-4 h-4" />About the App</Button>
                 </div>
               </div>
             </PopoverContent>
@@ -453,6 +461,46 @@ export default function PublicationSizeMaker() {
           </div>
         </div>
       </div>
+
+      <Dialog open={isAboutOpen} onOpenChange={setIsAboutOpen}>
+        <DialogContent className="max-w-md bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg">
+                <Layout className="w-6 h-6" />
+              </div>
+              About SizeMaker
+            </DialogTitle>
+            <DialogDescription className="pt-4 text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="mb-4">
+                SizeMaker Studio is your ultimate companion for creating perfectly sized digital assets. 
+                Whether you're designing for social media profiles, banners, or custom displays, SizeMaker provides the precision you need.
+              </p>
+              <div className="space-y-3 font-medium text-slate-900 dark:text-slate-100">
+                <div className="flex items-start gap-3">
+                  <Smartphone className="w-5 h-5 mt-0.5 text-primary" />
+                  <span>Precision Dimensions for 14+ major social platforms.</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Maximize className="w-5 h-5 mt-0.5 text-primary" />
+                  <span>Custom Control over exact pixel dimensions.</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Palette className="w-5 h-5 mt-0.5 text-primary" />
+                  <span>Professional Palette with over 100+ curated colors.</span>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Paintbrush className="w-5 h-5 mt-0.5 text-primary" />
+                  <span>High-Fidelity Rendering for solid fills and gradients.</span>
+                </div>
+              </div>
+              <p className="mt-6 text-xs text-slate-400 font-bold uppercase tracking-widest">
+                Version 3.0.0 • Studio Edition
+              </p>
+            </DialogDescription>
+          </DialogHeader>
+        </DialogContent>
+      </Dialog>
 
     </div>
   );
