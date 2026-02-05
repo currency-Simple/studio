@@ -218,13 +218,6 @@ export default function PublicationSizeMaker() {
     });
   };
 
-  const showInfoToast = (title: string) => {
-    toast({
-      title: title,
-      description: "This feature is for demonstration purposes in this prototype.",
-    });
-  };
-
   const RENDER_STYLES: { id: WallpaperStyle; label: string }[] = [
     { id: 'solid', label: 'Solid' },
     { id: 'linear-gradient', label: 'Gradient' }
@@ -289,7 +282,14 @@ export default function PublicationSizeMaker() {
                     <Shield className="w-4 h-4" />
                     Privacy Policy
                   </Button>
-                  <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => showInfoToast("Contact Us")}><Mail className="w-4 h-4" />Contact Us</Button>
+                  <Button 
+                    variant="ghost" 
+                    className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" 
+                    onClick={() => window.open("https://sites.google.com/view/wallpaper-maker--/%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9-%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%D9%8A%D8%A9", "_blank")}
+                  >
+                    <Mail className="w-4 h-4" />
+                    Contact Us
+                  </Button>
                   <Button variant="ghost" className="justify-start gap-3 h-10 font-medium text-slate-600 dark:text-slate-400" onClick={() => setIsAboutOpen(true)}><InfoIcon className="w-4 h-4" />About the App</Button>
                 </div>
               </div>
