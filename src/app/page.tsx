@@ -243,8 +243,8 @@ export default function PublicationSizeMaker() {
             <Layout className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-sm font-bold text-slate-900 tracking-tight">SizeMaker</h1>
-            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest leading-none">Studio</p>
+            <h1 className="text-sm font-bold text-slate-900 tracking-tight">Wallpaper</h1>
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-widest leading-none">maker</p>
           </div>
         </div>
 
@@ -475,12 +475,12 @@ export default function PublicationSizeMaker() {
               <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg">
                 <Layout className="w-6 h-6" />
               </div>
-              About SizeMaker
+              About Wallpaper maker
             </DialogTitle>
             <DialogDescription className="pt-4 text-slate-600 dark:text-slate-400 leading-relaxed">
               <p className="mb-4">
-                SizeMaker Studio is your ultimate companion for creating perfectly sized digital assets. 
-                Whether you're designing for social media profiles, banners, or custom displays, SizeMaker provides the precision you need.
+                Wallpaper maker is your ultimate companion for creating perfectly sized digital assets. 
+                Whether you're designing for social media profiles, banners, or custom displays, Wallpaper maker provides the precision you need.
               </p>
               <div className="space-y-3 font-medium text-slate-900 dark:text-slate-100">
                 <div className="flex items-start gap-3">
