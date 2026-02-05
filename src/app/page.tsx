@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { 
-  Info,
   Download, 
   Palette, 
   Layout, 
@@ -127,14 +126,7 @@ export type RenderStyle =
   | 'dots' 
   | 'stripes'
   | 'grid'
-  | 'checkers'
-  | 'waves'
-  | 'bokeh'
-  | 'noise'
-  | 'triangles'
-  | 'shapes'
-  | 'emojis'
-  | 'drawings';
+  | 'waves';
 
 type ActiveTab = 'platforms' | 'palette' | 'library' | 'styles' | 'settings' | null;
 
@@ -340,8 +332,7 @@ export default function PublicationSizeMaker() {
                 <div className="flex items-center gap-2">
                   {[
                     'solid', 'linear-gradient', 'radial-gradient', 'conic-gradient', 
-                    'mesh-gradient', 'dots', 'stripes', 'grid', 'checkers', 
-                    'waves', 'bokeh', 'noise', 'triangles', 'shapes', 'emojis', 'drawings'
+                    'mesh-gradient', 'dots', 'stripes', 'grid', 'waves'
                   ].map((s) => (
                     <button
                       key={s}
