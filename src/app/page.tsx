@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useRef } from 'react';
@@ -6,8 +5,23 @@ import {
   Instagram, 
   Twitter, 
   Linkedin, 
-  Monitor, 
-  Smartphone, 
+  Facebook,
+  Youtube,
+  Twitch,
+  MessageCircle,
+  Video,
+  MessagesSquare,
+  MessageSquare,
+  Ghost,
+  Pin,
+  Info,
+  Send,
+  Globe,
+  PlayCircle,
+  Gamepad2,
+  AtSign,
+  Cloud,
+  Hash,
   Download, 
   Palette, 
   Layout, 
@@ -21,7 +35,6 @@ import {
   Paintbrush,
   Grid3X3,
   Check,
-  Info
 } from 'lucide-react';
 import { PLATFORMS, PlatformSize } from '@/lib/platforms';
 import { WallpaperCanvas } from '@/components/WallpaperCanvas';
@@ -33,11 +46,27 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Separator } from '@/components/ui/separator';
 
 const ICON_MAP: Record<string, any> = {
+  Facebook,
+  MessageCircle,
   Instagram,
+  Video,
+  MessagesSquare,
+  MessageSquare,
+  Ghost,
   Twitter,
+  Pin,
+  Info,
   Linkedin,
-  Monitor,
-  Smartphone,
+  Send,
+  Globe,
+  PlayCircle,
+  Gamepad2,
+  AtSign,
+  Cloud,
+  Hash,
+  Vimeo: Video, // Use Video icon as fallback for Vimeo
+  Twitch,
+  Youtube,
 };
 
 const PRESET_PALETTES = [
@@ -135,7 +164,7 @@ export default function PublicationSizeMaker() {
         onChange={(e) => addColor(e.target.value)}
       />
 
-      {/* Main Preview (The Creator's Background) */}
+      {/* Main Preview */}
       <div className="flex-1 relative flex items-center justify-center p-4 md:p-12 lg:p-24 z-0">
         <div className="w-full h-full flex items-center justify-center pointer-events-none">
           <WallpaperCanvas 
@@ -194,47 +223,52 @@ export default function PublicationSizeMaker() {
           <PopoverContent side="top" className="w-72 p-4 rounded-2xl border-none shadow-2xl mb-2">
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-primary font-bold text-[10px] uppercase tracking-widest">
-                <Maximize2 className="w-3 h-3" /> Canvas Dimensions
+                <Maximize2 className="w-3 h-3" /> Platform Presets
               </div>
-              <div className="grid grid-cols-5 gap-1.5">
-                {PLATFORMS.map((platform) => {
-                  const Icon = ICON_MAP[platform.icon];
-                  const isActive = selectedPlatform.id === platform.id;
-                  return (
-                    <button
-                      key={platform.id}
-                      onClick={() => handlePlatformChange(platform.id)}
-                      className={cn(
-                        "flex items-center justify-center aspect-square rounded-lg transition-all border",
-                        isActive 
-                          ? "bg-primary text-white border-primary shadow-md" 
-                          : "bg-slate-50 text-slate-400 border-transparent hover:border-primary/20 hover:bg-slate-100"
-                      )}
-                      title={platform.name}
-                    >
-                      <Icon className="w-4 h-4" />
-                    </button>
-                  );
-                })}
+              <ScrollArea className="h-48 pr-2">
+                <div className="grid grid-cols-4 gap-1.5">
+                  {PLATFORMS.map((platform) => {
+                    const Icon = ICON_MAP[platform.icon] || Info;
+                    const isActive = selectedPlatform.id === platform.id;
+                    return (
+                      <button
+                        key={platform.id}
+                        onClick={() => handlePlatformChange(platform.id)}
+                        className={cn(
+                          "flex items-center justify-center aspect-square rounded-lg transition-all border",
+                          isActive 
+                            ? "bg-primary text-white border-primary shadow-md" 
+                            : "bg-slate-50 text-slate-400 border-transparent hover:border-primary/20 hover:bg-slate-100"
+                        )}
+                        title={platform.name}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </button>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
+              <div className="space-y-2">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Selected Format</label>
+                <Select 
+                  value={selectedSize.id} 
+                  onValueChange={(val) => {
+                    const size = selectedPlatform.sizes.find(s => s.id === val);
+                    if (size) setSelectedSize(size);
+                  }}
+                >
+                  <SelectTrigger className="bg-slate-50 border-none h-10 font-medium rounded-lg text-xs">
+                    <SelectValue placeholder="Select size" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl border-none shadow-2xl">
+                    {selectedPlatform.sizes.map((size) => (
+                      <SelectItem key={size.id} value={size.id} className="rounded-lg text-xs">
+                        {size.name} ({size.width}×{size.height})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-              <Select 
-                value={selectedSize.id} 
-                onValueChange={(val) => {
-                  const size = selectedPlatform.sizes.find(s => s.id === val);
-                  if (size) setSelectedSize(size);
-                }}
-              >
-                <SelectTrigger className="bg-slate-50 border-none h-10 font-medium rounded-lg text-xs">
-                  <SelectValue placeholder="Select size" />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl border-none shadow-2xl">
-                  {selectedPlatform.sizes.map((size) => (
-                    <SelectItem key={size.id} value={size.id} className="rounded-lg text-xs">
-                      {size.name} ({size.width}×{size.height})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
           </PopoverContent>
         </Popover>
@@ -388,9 +422,6 @@ export default function PublicationSizeMaker() {
                     <span className="text-slate-600 font-bold">PNG 24-BIT</span>
                   </div>
                 </div>
-                <Button variant="outline" className="w-full justify-start gap-2 h-10 text-[11px] font-bold rounded-lg text-slate-600 border-slate-100 hover:bg-slate-50">
-                  <Info className="w-3.5 h-3.5" /> About Studio
-                </Button>
                 <p className="text-[9px] text-slate-300 text-center font-medium leading-relaxed px-2">
                   Version 2.4.0 (Build 992)<br/>
                   Powered by SizeMaker Studio Engine
