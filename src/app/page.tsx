@@ -68,43 +68,23 @@ const ICON_MAP: Record<string, any> = {
   Youtube,
 };
 
-const PRESET_PALETTES = [
-  ['#4B0082', '#8F00FF', '#E6E6FA'],
-  ['#1a1a1a', '#333333', '#ffffff'],
-  ['#ff5f6d', '#ffc371', '#ffffff'],
-  ['#2193b0', '#6dd5ed', '#ffffff'],
-  ['#ee0979', '#ff6a00', '#ffffff'],
-];
-
-const generateColorLibrary = () => {
-  const groups: Record<string, string[]> = {
-    'Reds': [], 'Oranges': [], 'Yellows': [], 'Greens': [], 
-    'Teals': [], 'Blues': [], 'Indigos': [], 'Purples': [], 
-    'Pinks': [], 'Grays': []
-  };
-
-  const hueMap: Record<string, number> = {
-    'Reds': 0, 'Oranges': 30, 'Yellows': 55, 'Greens': 120, 
-    'Teals': 180, 'Blues': 210, 'Indigos': 240, 'Purples': 275, 
-    'Pinks': 330,
-  };
-
-  Object.entries(hueMap).forEach(([name, h]) => {
-    for (let i = 0; i < 10; i++) {
-      const l = 15 + i * 7.5;
-      groups[name].push(`hsl(${h}, 80%, ${Math.round(l)}%)`);
-    }
-  });
-
-  for (let i = 0; i < 10; i++) {
-    const l = 10 + i * 8.5;
-    groups['Grays'].push(`hsl(0, 0%, ${Math.round(l)}%)`);
-  }
-
-  return groups;
+const COLOR_LIBRARY: Record<string, string[]> = {
+  'Corporate & Deep': ['#0C2B4E', '#1A3D64', '#1D546C', '#313647', '#435663', '#30364F', '#111F35', '#233D4D', '#215E61', '#1C4D8D', '#0F2854', '#001F3D', '#16476A', '#132440', '#000080'],
+  'Sunset & Warm': ['#FFF8D4', '#FFE1AF', '#E2B59A', '#FFC69D', '#FFE6D4', '#FFE797', '#FCB53B', '#FBA518', '#F9CB43', '#FF714B', '#FA8112', '#F6CE71', '#CC561E', '#FF6500', '#FE7F2D', '#FAEB92', '#FA891A', '#DE802B', '#FEB05D', '#FFA240', '#FFD41D'],
+  'Nature & Earth': ['#A3B087', '#C9B59C', '#D9CFC7', '#703B3B', '#A18D6D', '#E1D0B3', '#957C62', '#84994F', '#A89C29', '#AEB877', '#D8E983', '#A5C89E', '#9BC264', '#656D3F', '#84934A', '#CDB885', '#EFE1B5', '#5C6F2B', '#B8DB80', '#547792', '#5A7863'],
+  'Soft & Pastel': ['#F4F4F4', '#D6F4ED', '#87BAC3', '#EFE9E3', '#F9F8F6', '#9BB4C0', '#ECF4E8', '#CBF3BB', '#ABE7B2', '#93BFC7', '#F3F2EC', '#FDCFFA', '#FCF9EA', '#BADFDB', '#F0F0DB', '#E1D9BC', '#FFFBB1', '#FFFDCE', '#F5E7C6', '#FAF3E1', '#EDEDCE', '#F5FBE6', '#FBEF76', '#F0FFDF', '#A8DF8E', '#F1E6C9', '#ABDADC', '#F0F8A4', '#DAD887', '#BDE8F5', '#EBF4DD', '#F6F3C2'],
+  'Vibrant & Pop': ['#CD2C58', '#E06B80', '#A72703', '#E52020', '#C71E64', '#FF0066', '#E62727', '#FFA4A4', '#FFBDBD', '#F7A8C4', '#F37199', '#E53888', '#AC1754', '#FFDFEF', '#EABDE6', '#D69ADE', '#AA60C8', '#F075AE', '#E4FF30', '#008BFF', '#5B23FF', '#8A244B', '#D02752', '#F63049', '#F375C2', '#B153D7', '#4D2FB2', '#0E21A0', '#5DD3B6', '#FF5FCF', '#9929EA', '#FEC288', '#FD8A6B', '#FA5C5C', '#FFAAB8', '#FFD8DF', '#6E026F', '#FF7DB0', '#FF0087', '#B0FFFA', '#00F7FF', '#4300FF', '#00FFDE', '#FF2DD1', '#FDFFB8', '#63C8FF', '#4DFFBE'],
+  'Mystic & Deep': ['#53629E', '#473472', '#B77466', '#4D2D8C', '#6A0066', '#934790', '#E8D4B7', '#4E56C0', '#9B5DE0', '#D78FEE', '#7B542F', '#B6771D', '#FF9D00', '#FFCF71', '#492828', '#362F4F', '#629FAD', '#296374', '#0C2C55', '#6E5034', '#574964', '#36656B'],
+  'Monochrome': ['#222222', '#ECECEC', '#F2F2F2', '#DCDCDC', '#000000', '#C8AAAA', '#9F8383', '#EEEEEE', '#F5F2F2', '#2B2A2A', '#D8C9A7'],
 };
 
-const COLOR_LIBRARY = generateColorLibrary();
+const PRESET_PALETTES = [
+  ['#0C2B4E', '#1A3D64', '#FFF8D4'],
+  ['#CD2C58', '#E06B80', '#FFC69D'],
+  ['#4D2D8C', '#6A0066', '#934790'],
+  ['#A3B087', '#C9B59C', '#F9F8F6'],
+  ['#E52020', '#FBA518', '#F9CB43'],
+];
 
 export type RenderStyle = 
   | 'solid' 
@@ -159,7 +139,7 @@ export default function PublicationSizeMaker() {
 
   const addColor = (color: string) => {
     if (colors.length < 10) {
-      setColors([...colors, color]);
+      setColors([...colors, color.toUpperCase()]);
     }
   };
 
