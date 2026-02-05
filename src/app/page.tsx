@@ -26,7 +26,6 @@ import {
   Palette, 
   Layout, 
   RefreshCw,
-  Layers,
   Plus,
   Pipette,
   Trash2,
@@ -64,7 +63,7 @@ const ICON_MAP: Record<string, any> = {
   AtSign,
   Cloud,
   Hash,
-  Vimeo: Video, // Use Video icon as fallback for Vimeo
+  Vimeo: Video,
   Twitch,
   Youtube,
 };
@@ -107,11 +106,26 @@ const generateColorLibrary = () => {
 
 const COLOR_LIBRARY = generateColorLibrary();
 
+type RenderStyle = 
+  | 'solid' 
+  | 'linear-gradient' 
+  | 'radial-gradient' 
+  | 'conic-gradient'
+  | 'mesh-gradient' 
+  | 'dots' 
+  | 'stripes'
+  | 'grid'
+  | 'checkers'
+  | 'waves'
+  | 'bokeh'
+  | 'noise'
+  | 'triangles';
+
 export default function PublicationSizeMaker() {
   const [selectedPlatform, setSelectedPlatform] = useState(PLATFORMS[0]);
   const [selectedSize, setSelectedSize] = useState<PlatformSize>(PLATFORMS[0].sizes[0]);
   const [colors, setColors] = useState<string[]>(PRESET_PALETTES[0]);
-  const [style, setStyle] = useState<'solid' | 'linear-gradient' | 'radial-gradient' | 'mesh-gradient' | 'dots' | 'stripes'>('linear-gradient');
+  const [style, setStyle] = useState<RenderStyle>('linear-gradient');
   const [exportRequested, setExportRequested] = useState(false);
   const colorInputRef = useRef<HTMLInputElement>(null);
 
@@ -156,7 +170,6 @@ export default function PublicationSizeMaker() {
 
   return (
     <div className="fixed inset-0 flex flex-col bg-slate-950 overflow-hidden">
-      {/* Hidden Color Picker */}
       <input 
         type="color" 
         ref={colorInputRef} 
@@ -164,7 +177,6 @@ export default function PublicationSizeMaker() {
         onChange={(e) => addColor(e.target.value)}
       />
 
-      {/* Main Preview */}
       <div className="flex-1 relative flex items-center justify-center p-4 md:p-12 lg:p-24 z-0">
         <div className="w-full h-full flex items-center justify-center pointer-events-none">
           <WallpaperCanvas 
@@ -177,7 +189,6 @@ export default function PublicationSizeMaker() {
           />
         </div>
 
-        {/* HUD Overlay - Brand */}
         <div className="absolute top-6 left-6 flex items-center gap-3 bg-black/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-white/10">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-lg">
             <Layout className="w-5 h-5" />
@@ -188,7 +199,6 @@ export default function PublicationSizeMaker() {
           </div>
         </div>
 
-        {/* HUD Overlay - Quick Actions */}
         <div className="absolute top-6 right-6 flex items-center gap-2">
           <Button 
             onClick={handleDownload} 
@@ -199,7 +209,6 @@ export default function PublicationSizeMaker() {
           </Button>
         </div>
 
-        {/* HUD Overlay - Status */}
         <div className="absolute bottom-24 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-black/40 backdrop-blur-xl px-4 py-2 rounded-full border border-white/10 text-white/70 text-[10px] font-medium tracking-wide">
           <span className="flex items-center gap-1.5">
             <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
@@ -210,10 +219,8 @@ export default function PublicationSizeMaker() {
         </div>
       </div>
 
-      {/* Modular Navigation Dock */}
       <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 bg-white/95 backdrop-blur-2xl p-2 rounded-[2rem] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.5)] border border-white/20">
         
-        {/* 1. Dimensions */}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
@@ -273,7 +280,6 @@ export default function PublicationSizeMaker() {
           </PopoverContent>
         </Popover>
 
-        {/* 2. Active Palette */}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
@@ -323,7 +329,6 @@ export default function PublicationSizeMaker() {
           </PopoverContent>
         </Popover>
 
-        {/* 3. Library */}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
@@ -357,7 +362,6 @@ export default function PublicationSizeMaker() {
           </PopoverContent>
         </Popover>
 
-        {/* 4. Style */}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
@@ -369,37 +373,45 @@ export default function PublicationSizeMaker() {
               <div className="flex items-center gap-2 text-primary font-bold text-[10px] uppercase tracking-widest">
                 <Paintbrush className="w-3 h-3" /> Render Style
               </div>
-              <div className="grid grid-cols-1 gap-1.5">
-                {[
-                  { id: 'solid', label: 'Solid Color' },
-                  { id: 'linear-gradient', label: 'Linear Gradient' },
-                  { id: 'radial-gradient', label: 'Radial Gradient' },
-                  { id: 'mesh-gradient', label: 'Mesh Depth' },
-                  { id: 'dots', label: 'Pattern Dots' },
-                  { id: 'stripes', label: 'Pattern Stripes' }
-                ].map((s) => (
-                  <button
-                    key={s.id}
-                    onClick={() => setStyle(s.id as any)}
-                    className={cn(
-                      "px-3 py-2.5 rounded-lg text-[11px] font-bold transition-all border-2 text-left flex items-center justify-between",
-                      style === s.id 
-                        ? "bg-primary text-white border-primary shadow-md" 
-                        : "bg-slate-50 text-slate-500 border-transparent hover:bg-slate-100"
-                    )}
-                  >
-                    {s.label}
-                    {style === s.id && <Check className="w-3 h-3 text-white" />}
-                  </button>
-                ))}
-              </div>
+              <ScrollArea className="h-64 pr-2">
+                <div className="grid grid-cols-1 gap-1.5">
+                  {[
+                    { id: 'solid', label: 'Solid Color' },
+                    { id: 'linear-gradient', label: 'Linear Gradient' },
+                    { id: 'radial-gradient', label: 'Radial Gradient' },
+                    { id: 'conic-gradient', label: 'Conic Sweep' },
+                    { id: 'mesh-gradient', label: 'Mesh Depth' },
+                    { id: 'dots', label: 'Pattern Dots' },
+                    { id: 'stripes', label: 'Pattern Stripes' },
+                    { id: 'grid', label: 'Blueprint Grid' },
+                    { id: 'checkers', label: 'Checkerboard' },
+                    { id: 'waves', label: 'Flowing Waves' },
+                    { id: 'bokeh', label: 'Bokeh Lights' },
+                    { id: 'noise', label: 'Film Grain' },
+                    { id: 'triangles', label: 'Low Poly' }
+                  ].map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => setStyle(s.id as any)}
+                      className={cn(
+                        "px-3 py-2.5 rounded-lg text-[11px] font-bold transition-all border-2 text-left flex items-center justify-between",
+                        style === s.id 
+                          ? "bg-primary text-white border-primary shadow-md" 
+                          : "bg-slate-50 text-slate-500 border-transparent hover:bg-slate-100"
+                      )}
+                    >
+                      {s.label}
+                      {style === s.id && <Check className="w-3 h-3 text-white" />}
+                    </button>
+                  ))}
+                </div>
+              </ScrollArea>
             </div>
           </PopoverContent>
         </Popover>
 
         <Separator orientation="vertical" className="h-8 mx-1 opacity-10 bg-black" />
 
-        {/* 5. Settings */}
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="h-12 w-12 rounded-full hover:bg-slate-100 text-slate-600 transition-all hover:scale-110">
@@ -415,7 +427,7 @@ export default function PublicationSizeMaker() {
                 <div className="p-3 bg-slate-50 rounded-xl space-y-2">
                   <div className="flex items-center justify-between text-[10px] font-medium">
                     <span className="text-slate-400">Render Engine</span>
-                    <span className="text-green-500 font-bold">HD ACTIVE</span>
+                    <span className="text-green-500 font-bold">PRO ACTIVE</span>
                   </div>
                   <div className="flex items-center justify-between text-[10px] font-medium">
                     <span className="text-slate-400">Export Format</span>
@@ -423,7 +435,7 @@ export default function PublicationSizeMaker() {
                   </div>
                 </div>
                 <p className="text-[9px] text-slate-300 text-center font-medium leading-relaxed px-2">
-                  Version 2.4.0 (Build 992)<br/>
+                  Version 2.5.0 (Build 1024)<br/>
                   Powered by SizeMaker Studio Engine
                 </p>
               </div>
@@ -435,7 +447,7 @@ export default function PublicationSizeMaker() {
 
       <footer className="absolute bottom-4 left-6 z-10 hidden lg:block">
         <p className="text-[9px] text-white/30 font-black uppercase tracking-[0.2em]">
-          &copy; {new Date().getFullYear()} SIZEMAKER STUDIO // CLOUD RENDER v2.4
+          &copy; {new Date().getFullYear()} SIZEMAKER STUDIO // CLOUD RENDER v2.5
         </p>
       </footer>
     </div>
